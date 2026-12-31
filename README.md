@@ -67,6 +67,10 @@ veille_ia_medicale/
 ## Installation
 
 ```bash
+pip install -r requirements.txt
+# Optional integrations (local GPT4All and Slack):
+pip install -r requirements-optional.txt
+# Development tools and tests:
 pip install -r requirements-dev.txt
 cp .env.example .env
 # Éditer .env avec vos identifiants
