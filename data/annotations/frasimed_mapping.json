@@ -1,0 +1,25 @@
+{
+  "source": {
+    "name": "FRASIMED",
+    "doi": "10.5281/zenodo.8355629",
+    "url": "https://zenodo.org/records/8355629",
+    "license": "CC-BY-4.0",
+    "license_verified_at_source": true
+  },
+  "mapping_policy": {
+    "mode": "explicit_review_only",
+    "preserve_original_labels": true,
+    "preserve_original_identifiers": true,
+    "preserve_unmapped_entities": true,
+    "allow_fuzzy_mapping": false,
+    "allow_automatic_label_collapse": false
+  },
+  "concepts": {},
+  "topics": {},
+  "notes": [
+    "No FRASIMED source labels are mapped yet.",
+    "Populate mappings only after inspecting the archive schema and reviewing each source label.",
+    "Do not map ICD-O or SNOMED-CT identifiers to project concept IDs by string similarity.",
+    "Unknown source labels must remain available as source annotations and be reported as unmapped."
+  ]
+}
