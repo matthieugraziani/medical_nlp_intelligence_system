@@ -7,7 +7,7 @@ name = "medical-nlp-intelligence-system"
 version = "0.1.0"
 description = "Medical literature and regulatory intelligence prototype"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -15,7 +15,7 @@ python_files = ["test_*.py"]
 addopts = "-ra"
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py310"
 line-length = 100
 
 [tool.ruff.lint]
