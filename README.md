@@ -3,11 +3,12 @@
 Prototype de veille automatisée sur la littérature scientifique, les essais cliniques,
 les marchés publics et les informations réglementaires liées à l'IA médicale.
 
-> **Périmètre actuel :** collecte RSS/API, nettoyage de texte, résumé extractif ou GPT4All
-> optionnel, scoring heuristique et génération de rapports. Le projet ne fournit pas encore
-> de NER médical, de classification entraînée, d'extraction de relations ou de diagnostic.
-> Les scores sont indicatifs et ne doivent jamais être utilisés seuls pour une décision
-> clinique, réglementaire ou de sécurité.
+> **Périmètre actuel :** collecte RSS/API, nettoyage et résumé de texte, scoring heuristique,
+> génération de rapports et première brique NLP déterministe (extraction par lexique et
+> classification thématique explicable). Il ne s'agit pas encore d'un modèle NER entraîné,
+> d'une classification ML validée, d'une extraction de relations ou d'un outil de diagnostic.
+> Les résultats sont exploratoires et ne doivent jamais guider seuls une décision clinique,
+> réglementaire ou de sécurité.
 
 ---
 
@@ -33,6 +34,11 @@ veille_ia_medicale/
 │   │   ├── logger.py               # Factory de logger centralisé
 │   │   ├── utils.py                # Nettoyage texte + résumé LLM/extractif
 │   │   └── scoring.py              # Calcul des scores de priorité
+│   │
+│   ├── nlp/                        # Socle NLP médical déterministe
+│   │   ├── __init__.py
+│   │   ├── lexicon.py               # Concepts et thèmes médicaux de départ
+│   │   └── pipeline.py              # Extraction de mentions + classification explicable
 │   │
 │   ├── agents/                     # Agents de collecte de données
 │   │   ├── __init__.py
@@ -92,6 +98,30 @@ pytest -v
 
 ---
 
+## Première brique NLP
+
+Le module `src.nlp` fournit une API réutilisable sans téléchargement de modèle :
+
+```python
+from src.nlp import MedicalNLP
+
+pipeline = MedicalNLP()
+result = pipeline.analyze(
+    "Clinical trial on glioblastoma using MRI segmentation."
+)
+
+for mention in result.mentions:
+    print(mention.concept_id, mention.text, mention.start, mention.end)
+
+for topic in result.topics:
+    print(topic.topic, topic.matches, topic.score)
+```
+
+L'extraction actuelle repose sur un petit lexique bilingue anglais/français et conserve
+les offsets dans le texte original. La classification renvoie des indices lexicaux et un
+score heuristique (pas une probabilité). Le vocabulaire doit être enrichi et évalué sur un
+corpus annoté avant tout usage de recherche avancée ou de production.
+
 ## Variables d'environnement
 
 | Variable        | Défaut              | Description                    |
@@ -129,4 +159,6 @@ main.py
 - MarketWatch n'exporte plus de concurrents fictifs : il retourne un jeu vide tant qu'une source vérifiable n'est pas branchée.
 - La CI GitHub exécute Ruff, la compilation Python et les tests Pytest.
 
-La veille concurrentielle et le véritable moteur NLP médical restent des chantiers à développer.
+Le moteur NLP est volontairement incrémental : la prochaine évolution devra ajouter un corpus
+annoté, une évaluation reproductible, puis des modèles spécialisés (NER et classification)
+avant l'extraction de relations et la recherche sémantique.
