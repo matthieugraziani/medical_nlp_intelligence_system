@@ -197,3 +197,16 @@ Avant d'entraîner un modèle NER, le projet définit un protocole d'annotation 
 Le protocole précise les concepts actuellement supportés, les règles de délimitation des entités, les thèmes multi-label, la gestion des offsets, la double annotation et l'adjudication, ainsi que la séparation des données par document/source pour limiter les fuites entre train, validation et test.
 
 Le corpus de démonstration reste synthétique. Aucun corpus clinique réel n'est ajouté automatiquement : chaque source doit être vérifiée quant à sa licence, sa provenance, ses conditions de redistribution et la présence éventuelle de données sensibles avant intégration.
+
+
+### Contrôler un corpus avant évaluation
+
+Avant d'évaluer ou d'entraîner un modèle, exécutez le contrôle qualité :
+
+```bash
+python scripts/validate_corpus.py
+# Ou sur un corpus annoté :
+python scripts/validate_corpus.py chemin/vers/corpus.jsonl
+```
+
+Le validateur vérifie les identifiants d'entités et de thèmes connus, les offsets, les champs de métadonnées, les annotations dupliquées et les textes identiques entre splits. Il bloque aussi un document (`doc_id`) affecté à plusieurs splits. Les avertissements de doublons doivent être examinés avant toute utilisation. Ce contrôle ne remplace ni une revue humaine des annotations, ni une vérification des licences et de la provenance.
