@@ -185,3 +185,15 @@ Le moteur NLP est volontairement incrémental : après cette première infrastru
 d'évaluation, il faudra constituer un corpus médical représentatif, documenter les règles
 d'annotation et mesurer les performances sur des données séparées avant d'ajouter des modèles
 spécialisés (NER et classification), puis l'extraction de relations et la recherche sémantique.
+
+
+## Construire un corpus médical annoté
+
+Avant d'entraîner un modèle NER, le projet définit un protocole d'annotation reproductible :
+
+- Guide : [docs/annotation/medical-corpus-annotation-guidelines.md](docs/annotation/medical-corpus-annotation-guidelines.md)
+- Schéma JSON Schema : [data/annotations/schema.json](data/annotations/schema.json)
+
+Le protocole précise les concepts actuellement supportés, les règles de délimitation des entités, les thèmes multi-label, la gestion des offsets, la double annotation et l'adjudication, ainsi que la séparation des données par document/source pour limiter les fuites entre train, validation et test.
+
+Le corpus de démonstration reste synthétique. Aucun corpus clinique réel n'est ajouté automatiquement : chaque source doit être vérifiée quant à sa licence, sa provenance, ses conditions de redistribution et la présence éventuelle de données sensibles avant intégration.

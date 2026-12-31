@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/medical-nlp/annotation.schema.json",
+  "title": "Medical NLP annotation record",
+  "description": "One JSONL record for the current prototype. Replace the example $id before publishing a formal schema.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "text",
+    "entities",
+    "topics"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "concept_id",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "concept_id": {
+            "type": "string",
+            "enum": [
+              "glioblastoma",
+              "glioma",
+              "brain_tumor",
+              "magnetic_resonance_imaging",
+              "radiotherapy",
+              "immunotherapy",
+              "clinical_trial",
+              "adverse_event",
+              "medical_device"
+            ]
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "oncology",
+          "medical_imaging",
+          "clinical_research",
+          "regulatory_safety"
+        ]
+      }
+    },
+    "doc_id": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "fr",
+        "en",
+        "other"
+      ]
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "train",
+        "validation",
+        "test"
+      ]
+    },
+    "annotator_id": {
+      "type": "string"
+    },
+    "review_status": {
+      "type": "string",
+      "enum": [
+        "unreviewed",
+        "double_annotated",
+        "adjudicated"
+      ]
+    }
+  }
+}
