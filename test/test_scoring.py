@@ -1,11 +1,10 @@
 """
-tests/test_scoring.py — Tests unitaires du module de scoring
-=============================================================
-Lance avec : pytest tests/
+test/test_scoring.py — Tests unitaires du module de scoring
+===========================================================
+Lance avec : pytest
 """
 
-import pytest
-from src.core.scoring import tech_priority, priority_stars, reg_priority
+from src.core.scoring import priority_stars, reg_priority, tech_priority
 
 
 class TestTechPriority:
@@ -17,8 +16,12 @@ class TestTechPriority:
         assert score > 1
 
     def test_max_score_capped_at_5(self):
-        text = " ".join(["AI", "deep learning", "neural network", "transformer",
-                         "segmentation", "detection", "FDA", "CE mark", "randomized"])
+        text = " ".join(
+            [
+                "AI", "deep learning", "neural network", "transformer",
+                "segmentation", "detection", "FDA", "CE mark", "randomized",
+            ]
+        )
         assert tech_priority(text, text) == 5
 
 
@@ -34,14 +37,15 @@ class TestPriorityStars:
 
 
 class TestRegPriority:
-    def test_critical_source_always_5(self):
-        score, label = reg_priority("titre", "résumé", "ANSM")
-        assert score == 5
-        assert label == "CRITIQUE"
+    def test_source_alone_is_not_critical(self):
+        score, label = reg_priority("titre", "résumé générique", "ANSM")
+        assert score == 1
+        assert label == "INFO"
 
     def test_critical_keyword_raises_score(self):
         score, label = reg_priority("urgent recall", "safety alert grave", "FDA")
-        assert score >= 4
+        assert score == 5
+        assert label == "CRITIQUE"
 
     def test_info_score_for_generic_text(self):
         score, label = reg_priority("generic update", "no keywords here", "FDA")
