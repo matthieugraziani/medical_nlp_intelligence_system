@@ -210,3 +210,26 @@ python scripts/validate_corpus.py chemin/vers/corpus.jsonl
 ```
 
 Le validateur vérifie les identifiants d'entités et de thèmes connus, les offsets, les champs de métadonnées, les annotations dupliquées et les textes identiques entre splits. Il bloque aussi un document (`doc_id`) affecté à plusieurs splits. Les avertissements de doublons doivent être examinés avant toute utilisation. Ce contrôle ne remplace ni une revue humaine des annotations, ni une vérification des licences et de la provenance.
+
+
+## Audit d'intégration FRASIMED
+
+Le projet prépare l'intégration du corpus français [FRASIMED](https://doi.org/10.5281/zenodo.8355629).
+L'archive officielle décrit 2 051 cas cliniques synthétiques et 24 037 annotations d'entités.
+Le registre Zenodo indique une licence CC BY 4.0 ; consultez toujours les conditions et
+l'attribution à respecter avant toute redistribution.
+
+Avant de développer un convertisseur, inspectez l'archive sans l'extraire :
+
+```bash
+python scripts/audit_frasimed_archive.py /chemin/FRASIMED.zip
+python scripts/audit_frasimed_archive.py /chemin/FRASIMED.zip --output frasimed-audit.json
+```
+
+Le rapport fournit le SHA-256, vérifie l'intégrité ZIP et inventorie les formats et tailles.
+L'archive et les textes sources ne sont pas ajoutés au dépôt. La politique de mapping
+`data/annotations/frasimed_mapping.json` conserve les labels originaux et interdit les
+correspondances approximatives. Aucun label FRASIMED n'est encore converti automatiquement :
+le format réel de l'archive et ses offsets doivent d'abord être inspectés.
+
+Voir [le protocole d'audit FRASIMED](docs/annotation/frasimed-integration-audit.md).
