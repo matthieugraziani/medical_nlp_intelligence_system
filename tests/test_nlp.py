@@ -13,7 +13,7 @@ def test_extracts_medical_concepts_with_original_offsets() -> None:
         "brain_tumor",
     ]
     for mention in mentions:
-        assert text[mention.start : mention.end] == mention.text
+        assert text[mention.start:mention.end] == mention.text
 
 
 def test_accent_insensitive_matching() -> None:
