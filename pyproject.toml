@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["test", "tests"]
 python_files = ["test_*.py"]
 addopts = "-ra"
 
