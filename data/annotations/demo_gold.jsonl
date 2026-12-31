@@ -1,0 +1,6 @@
+{"text":"Une IRM confirme un glioblastome.","entities":[{"concept_id":"magnetic_resonance_imaging","start":4,"end":7},{"concept_id":"glioblastoma","start":20,"end":32}],"topics":["oncology","medical_imaging"]}
+{"text":"Clinical trial for glioma treatment.","entities":[{"concept_id":"clinical_trial","start":0,"end":14},{"concept_id":"glioma","start":19,"end":25}],"topics":["clinical_research","oncology"]}
+{"text":"Effet indésirable associé au dispositif médical.","entities":[{"concept_id":"adverse_event","start":0,"end":17},{"concept_id":"medical_device","start":29,"end":47}],"topics":["regulatory_safety"]}
+{"text":"Radiothérapie et immunothérapie en oncologie.","entities":[{"concept_id":"radiotherapy","start":0,"end":13},{"concept_id":"immunotherapy","start":17,"end":31}],"topics":["oncology"]}
+{"text":"Le patient participe à un essai clinique.","entities":[{"concept_id":"clinical_trial","start":26,"end":40}],"topics":["clinical_research"]}
+{"text":"Un jardin ensoleillé.","entities":[],"topics":[]}
