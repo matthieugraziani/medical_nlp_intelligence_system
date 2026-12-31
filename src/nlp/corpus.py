@@ -55,7 +55,7 @@ def validate_records(records: list[dict[str, Any]]) -> dict[str, Any]:
             concept_id = entity.get("concept_id")
             start = entity.get("start")
             end = entity.get("end")
-            if concept_id not in known_concepts:
+            if not isinstance(concept_id, str) or concept_id not in known_concepts:
                 errors.append(f"{entity_prefix}: unknown concept_id {concept_id!r}.")
                 record_valid = False
             if type(start) is not int or type(end) is not int:
@@ -72,8 +72,12 @@ def validate_records(records: list[dict[str, Any]]) -> dict[str, Any]:
                 record_valid = False
             entity_keys.add(key)
 
-        if len(topics) != len(set(topics)) if all(isinstance(item, str) for item in topics) else True:
-            errors.append(f"{prefix}: topics must be unique strings.")
+        topics_are_strings = all(isinstance(item, str) for item in topics)
+        if not topics_are_strings:
+            errors.append(f"{prefix}: topics must contain only strings.")
+            record_valid = False
+        elif len(topics) != len(set(topics)):
+            errors.append(f"{prefix}: topics must be unique.")
             record_valid = False
         for topic in topics:
             if not isinstance(topic, str) or topic not in known_topics:
@@ -81,19 +85,24 @@ def validate_records(records: list[dict[str, Any]]) -> dict[str, Any]:
                 record_valid = False
 
         language = record.get("language")
-        if language is not None and language not in ALLOWED_LANGUAGES:
+        if language is not None and (
+            not isinstance(language, str) or language not in ALLOWED_LANGUAGES
+        ):
             errors.append(f"{prefix}: unsupported language {language!r}.")
             record_valid = False
 
         review_status = record.get("review_status")
-        if review_status is not None and review_status not in ALLOWED_REVIEW_STATUSES:
+        if review_status is not None and (
+            not isinstance(review_status, str)
+            or review_status not in ALLOWED_REVIEW_STATUSES
+        ):
             errors.append(f"{prefix}: unsupported review_status {review_status!r}.")
             record_valid = False
 
         split = record.get("split")
         doc_id = record.get("doc_id")
         if split is not None:
-            if split not in ALLOWED_SPLITS:
+            if not isinstance(split, str) or split not in ALLOWED_SPLITS:
                 errors.append(f"{prefix}: unsupported split {split!r}.")
                 record_valid = False
             elif not isinstance(doc_id, str) or not doc_id.strip():
