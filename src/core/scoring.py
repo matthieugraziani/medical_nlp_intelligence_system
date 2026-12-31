@@ -1,65 +1,69 @@
 """
 src/core/scoring.py — Calcul des scores de priorité
 =====================================================
-Fonctions de scoring indépendantes des sources RSS,
-utilisées par les agents TechWatch et RegulatoryWatch.
+Scoring heuristique des contenus scientifiques et réglementaires.
+Les scores sont des aides au tri, pas une évaluation clinique ou juridique.
 """
 
+import re
+import unicodedata
+
 from config.sources import (
-    TECH_KEYWORDS,
     REG_KEYWORDS_CRITICAL,
     REG_KEYWORDS_HIGH,
     REG_KEYWORDS_MEDIUM,
-    CRITICAL_SOURCES,
     REG_PRIORITY_LABELS,
+    TECH_KEYWORDS,
 )
 
 
-# ================================================================
-#  SCORING TECHWATCH
-# ================================================================
+def _normalize(text: str) -> str:
+    """Normalise la casse et les accents pour comparer les mots-clés."""
+    normalized = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(char for char in normalized if not unicodedata.combining(char))
+
+
+def _contains_keyword(text: str, keyword: str) -> bool:
+    """Recherche un mot-clé comme terme, sans correspondance au milieu d'un mot."""
+    normalized_keyword = _normalize(keyword)
+    pattern = re.escape(normalized_keyword).replace(r"\ ", r"\s+")
+    return re.search(rf"(?<!\w){pattern}(?!\w)", text) is not None
+
 
 def tech_priority(title: str, summary: str) -> int:
-    """
-    Calcule un score de priorité (1–5) basé sur la présence
-    de mots-clés dans le titre et le résumé.
-
-    Returns:
-        Entier entre 1 (faible) et 5 (critique).
-    """
-    text = (title + " " + summary).lower()
-    return min(1 + sum(1 for kw in TECH_KEYWORDS if kw.lower() in text), 5)
+    """Calcule un score de priorité technologique compris entre 1 et 5."""
+    text = _normalize(f"{title} {summary}")
+    matches = sum(_contains_keyword(text, keyword) for keyword in TECH_KEYWORDS)
+    return min(1 + matches, 5)
 
 
 def priority_stars(score: int) -> str:
-    """
-    Représentation visuelle du score : '***--' pour 3/5.
+    """Retourne une représentation visuelle bornée sur cinq niveaux."""
+    bounded_score = max(1, min(int(score), 5))
+    return "*" * bounded_score + "-" * (5 - bounded_score)
 
-    Returns:
-        Chaîne de 5 caractères (* et -).
-    """
-    return "*" * int(score) + "-" * (5 - int(score))
-
-
-# ================================================================
-#  SCORING REGULATORY WATCH
-# ================================================================
 
 def reg_priority(title: str, summary: str, source: str) -> tuple[int, str]:
     """
-    Calcule un score de criticité réglementaire (1–5) et son libellé.
-    Les sources listées dans CRITICAL_SOURCES sont automatiquement niveau 5.
+    Classe la criticité à partir du contenu, jamais du seul nom de la source.
 
-    Returns:
-        Tuple (score: int, label: str).
+    Niveau 5 : signal critique explicite (rappel, retrait, alerte de sécurité).
+    Niveau 4 : signal réglementaire élevé (approbation, certification).
+    Niveau 3 : sujet réglementaire ou médical pertinent.
+    Niveau 1 : aucun signal reconnu.
+
+    Ce score heuristique doit être vérifié par un humain avant toute décision.
     """
-    if source in CRITICAL_SOURCES:
-        return 5, "CRITIQUE"
+    del source  # Conservé dans la signature pour compatibilité avec les agents.
+    text = _normalize(f"{title} {summary}")
 
-    text  = (title + " " + summary).lower()
-    score = 1
-    score += 3 * sum(1 for kw in REG_KEYWORDS_CRITICAL if kw.lower() in text)
-    score += 2 * sum(1 for kw in REG_KEYWORDS_HIGH     if kw.lower() in text)
-    score += 1 * sum(1 for kw in REG_KEYWORDS_MEDIUM   if kw.lower() in text)
-    score  = min(score, 5)
-    return score, REG_PRIORITY_LABELS.get(score, "INFO")
+    if any(_contains_keyword(text, keyword) for keyword in REG_KEYWORDS_CRITICAL):
+        score = 5
+    elif any(_contains_keyword(text, keyword) for keyword in REG_KEYWORDS_HIGH):
+        score = 4
+    elif any(_contains_keyword(text, keyword) for keyword in REG_KEYWORDS_MEDIUM):
+        score = 3
+    else:
+        score = 1
+
+    return score, REG_PRIORITY_LABELS[score]

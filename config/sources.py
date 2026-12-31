@@ -153,7 +153,8 @@ REG_KEYWORDS_MEDIUM: list[str] = [
     "dispositif medical", "SaMD", "guidance", "guideline", "referentiel",
 ]
 
-CRITICAL_SOURCES: set[str] = {"ANSM"}
+# Conservé pour compatibilité : la criticité dépend désormais du contenu.
+CRITICAL_SOURCES: set[str] = set()
 
 REG_SOURCE_COLORS: dict[str, tuple[int, int, int]] = {
     "FDA":    (41,  128, 185),

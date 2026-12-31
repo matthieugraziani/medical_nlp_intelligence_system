@@ -1,0 +1,3 @@
+# Optional local LLM summaries and Slack notifications
+gpt4all>=2.0
+slack-sdk>=3.0
