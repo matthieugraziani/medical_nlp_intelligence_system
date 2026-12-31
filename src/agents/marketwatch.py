@@ -1,8 +1,8 @@
 """
 src/agents/marketwatch.py — Agent MarketWatch
 =============================================
-Collecte les données concurrentielles.
-À connecter à une source live (API, scraping) selon les besoins.
+Point d'entrée de la veille concurrentielle.
+Aucune donnée concurrentielle n'est inventée : le connecteur reste à implémenter.
 """
 
 import os
@@ -14,25 +14,22 @@ from src.core.settings import settings
 
 log = get_logger(__name__)
 
+_MARKET_COLUMNS = ["name", "status", "funding", "regulation", "priority"]
+
 
 def marketwatch_agent() -> pd.DataFrame:
     """
-    Retourne le paysage concurrentiel trié par priorité.
-    Exporte market.csv dans le répertoire d'exports.
-
-    Returns:
-        DataFrame avec colonnes : name, status, funding, regulation, priority.
+    Retourne un DataFrame concurrentiel vide tant qu'une source vérifiable
+    n'est pas configurée. Les colonnes sont conservées pour le reporting.
     """
-    log.info("--- MarketWatch : concurrence ---")
-
-    # TODO : remplacer par une source live (API interne, scraping, flux RSS)
-    competitors = [
-        {"name": "BrainScanAI",  "status": "market",  "funding": "5M EUR", "regulation": "FDA approved", "priority": 3},
-        {"name": "NeuroVision",  "status": "preprod", "funding": "2M EUR", "regulation": "CE",           "priority": 2},
-        {"name": "NeuroScanPro", "status": "R&D",     "funding": "1M EUR", "regulation": "pending",      "priority": 1},
-    ]
-
-    df = pd.DataFrame(competitors).sort_values("priority", ascending=False)
-    df.to_csv(os.path.join(settings.data_dir, "market.csv"), index=False, encoding="utf-8-sig")
-    log.info("[MarketWatch] %d concurrents", len(df))
+    log.warning(
+        "MarketWatch indisponible : aucune source concurrentielle vérifiable "
+        "n'est configurée. Aucun concurrent fictif ne sera exporté."
+    )
+    df = pd.DataFrame(columns=_MARKET_COLUMNS)
+    df.to_csv(
+        os.path.join(settings.data_dir, "market.csv"),
+        index=False,
+        encoding="utf-8-sig",
+    )
     return df
