@@ -1,8 +1,13 @@
-# Veille IA Médicale
+# Medical NLP Intelligence System
 
-Système de veille automatisé couvrant la littérature scientifique,
-le marché concurrentiel, les marchés publics et la réglementation
-dans le domaine de l'IA médicale.
+Prototype de veille automatisée sur la littérature scientifique, les essais cliniques,
+les marchés publics et les informations réglementaires liées à l'IA médicale.
+
+> **Périmètre actuel :** collecte RSS/API, nettoyage de texte, résumé extractif ou GPT4All
+> optionnel, scoring heuristique et génération de rapports. Le projet ne fournit pas encore
+> de NER médical, de classification entraînée, d'extraction de relations ou de diagnostic.
+> Les scores sont indicatifs et ne doivent jamais être utilisés seuls pour une décision
+> clinique, réglementaire ou de sécurité.
 
 ---
 
@@ -62,7 +67,7 @@ veille_ia_medicale/
 ## Installation
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env
 # Éditer .env avec vos identifiants
 ```
@@ -76,8 +81,9 @@ python main.py --now
 # Mode scheduler (selon SCHEDULE_DAY / SCHEDULE_TIME dans .env)
 python main.py
 
-# Tests unitaires
-pytest tests/ -v
+# Contrôles qualité et tests
+ruff check .
+pytest -v
 ```
 
 ---
@@ -110,3 +116,13 @@ main.py
  ├── src/reporting/          ← utilise core/ + config/
  └── src/notifications/      ← utilise core/settings uniquement
 ```
+
+
+## État du projet
+
+- Les packages exposent explicitement leurs points d'entrée via `__init__.py`.
+- Le scoring réglementaire dépend du contenu détecté et non de l'autorité émettrice.
+- MarketWatch n'exporte plus de concurrents fictifs : il retourne un jeu vide tant qu'une source vérifiable n'est pas branchée.
+- La CI GitHub exécute Ruff, la compilation Python et les tests Pytest.
+
+La veille concurrentielle et le véritable moteur NLP médical restent des chantiers à développer.
