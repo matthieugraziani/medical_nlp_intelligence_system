@@ -57,9 +57,15 @@ veille_ia_medicale/
 │       ├── email_sender.py         # Envoi SMTP avec PDF en pièce jointe
 │       └── slack_sender.py         # Upload Slack
 │
-├── tests/                          # Tests unitaires
+├── data/
+│   └── annotations/
+│       └── demo_gold.jsonl          # Petit jeu de démonstration annoté
+├── scripts/
+│   └── evaluate_nlp.py              # Évaluation reproductible du pipeline
+├── tests/                           # Tests unitaires
 │   ├── __init__.py
-│   └── test_scoring.py
+│   ├── test_nlp.py
+│   └── test_nlp_evaluation.py
 │
 ├── data/          → outputs/exports/   # CSVs générés par les agents
 ├── logs/                               # Logs horodatés
@@ -122,6 +128,22 @@ les offsets dans le texte original. La classification renvoie des indices lexica
 score heuristique (pas une probabilité). Le vocabulaire doit être enrichi et évalué sur un
 corpus annoté avant tout usage de recherche avancée ou de production.
 
+### Évaluer le pipeline
+
+Un petit jeu de démonstration permet de vérifier le format et le calcul des métriques :
+
+```bash
+python scripts/evaluate_nlp.py
+# Ou avec votre propre corpus JSONL :
+python scripts/evaluate_nlp.py chemin/vers/annotations.jsonl
+```
+
+Chaque ligne JSONL contient `text`, `entities` (avec `concept_id`, `start`, `end`
+en offsets caractères) et `topics` (liste multi-label). Le rapport fournit précision,
+rappel et F1 pour les entités en correspondance exacte, ainsi que les métriques micro,
+macro et par thème. Le jeu fourni est synthétique et sert uniquement à tester l'outillage :
+ses scores ne constituent pas une mesure de performance médicale réelle.
+
 ## Variables d'environnement
 
 | Variable        | Défaut              | Description                    |
@@ -159,6 +181,7 @@ main.py
 - MarketWatch n'exporte plus de concurrents fictifs : il retourne un jeu vide tant qu'une source vérifiable n'est pas branchée.
 - La CI GitHub exécute Ruff, la compilation Python et les tests Pytest.
 
-Le moteur NLP est volontairement incrémental : la prochaine évolution devra ajouter un corpus
-annoté, une évaluation reproductible, puis des modèles spécialisés (NER et classification)
-avant l'extraction de relations et la recherche sémantique.
+Le moteur NLP est volontairement incrémental : après cette première infrastructure
+d'évaluation, il faudra constituer un corpus médical représentatif, documenter les règles
+d'annotation et mesurer les performances sur des données séparées avant d'ajouter des modèles
+spécialisés (NER et classification), puis l'extraction de relations et la recherche sémantique.
