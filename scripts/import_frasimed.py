@@ -7,8 +7,6 @@ import json
 import sys
 import zipfile
 from pathlib import Path
-from typing import Any
-
 from src.nlp.frasimed import import_frasimed_archive, load_mapping
 
 
