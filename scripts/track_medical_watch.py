@@ -41,8 +41,6 @@ def build_incremental_report(
         "events": changes["events"],
         "source_status": feed["source_status"],
         "source_errors": feed["source_errors"],
-        "source_counts": feed["source_counts"],
-        "collection_scope": feed["collection_scope"],
         "limitations": feed["limitations"],
     }
 
