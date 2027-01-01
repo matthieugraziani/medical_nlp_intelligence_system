@@ -136,7 +136,7 @@ def export_reviewed_feedback(
 ) -> int:
     """Export reviewed relevance examples as local JSONL with source provenance."""
     by_key = {
-        (str(record.get("source", "")), str(record.get("source_id", "")): record
+        (str(record.get("source", "")), str(record.get("source_id", ""))): record
         for record in records
     }
     destination = Path(output)
