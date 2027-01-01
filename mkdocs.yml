@@ -1,0 +1,48 @@
+site_name: Medical NLP Intelligence System
+site_description: Documentation technique du système de veille médicale multi-source
+repo_url: https://github.com/matthieugraziani/medical_nlp_intelligence_system
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: fr
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Accueil: index.md
+  - Architecture: ARCHITECTURE.md
+  - Développement: DEVELOPMENT.md
+  - Exploitation: OPERATIONS.md
+  - Déploiement: DEPLOYMENT.md
+  - Veille incrémentale: INCREMENTAL_WATCH.md
+  - Scoring: WATCH_SCORING.md
+  - NLP:
+      - Annotation: annotation/medical-corpus-annotation-guidelines.md
+      - Import FRASIMED: FRASIMED_IMPORT.md
+      - Audit FRASIMED: annotation/frasimed-integration-audit.md
+      - Découpage du corpus: CORPUS_SPLITTING.md
+      - Classification thématique: NLP_TOPIC_MODEL.md
+      - Extraction NER: NLP_NER_TRAINING.md
+  - Sécurité: SECURITY.md
+  - Confidentialité des données: DATA_PRIVACY.md

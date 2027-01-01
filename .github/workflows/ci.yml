@@ -35,5 +35,7 @@ jobs:
         run: ruff check .
       - name: Compile Python files
         run: python -m compileall -q main.py dashboard.py config scripts src tests
+      - name: Build strict documentation
+        run: pip install -e ".[docs]" && mkdocs build --strict
       - name: Tests
         run: pytest

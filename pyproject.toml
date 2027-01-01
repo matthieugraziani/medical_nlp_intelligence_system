@@ -29,6 +29,7 @@ notifications = [
   "gpt4all>=2.0",
   "slack-sdk>=3.0",
 ]
+docs = ["mkdocs>=1.6", "mkdocs-material>=9.5"]
 
 [project.scripts]
 medical-watch = "scripts.track_medical_watch:main"
