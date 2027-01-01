@@ -35,3 +35,11 @@ résultats en dehors du dépôt.
 4. Vérifier qu'aucune archive, base, image médicale ou donnée personnelle n'est
    incluse dans le commit.
 5. Conserver les licences et citations des corpus publics utilisés.
+
+
+## Retours de revue humaine
+
+Les évaluations de pertinence et notes de revue sont stockées dans la base SQLite
+locale ignorée par Git. Ne saisissez aucune donnée patient, donnée de santé
+identifiable ou information confidentielle dans les notes. L'export JSONL ne
+contient pas les notes libres et est écrit sous outputs/, également ignoré.
