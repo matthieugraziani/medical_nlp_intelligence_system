@@ -10,6 +10,7 @@ from typing import Any
 
 from scripts.full_medical_watch import build_full_medical_feed
 from src.sources.watch_store import MedicalWatchStore
+from src.notifications.watch_alerts import send_watch_notifications
 
 
 def build_incremental_report(
@@ -76,6 +77,7 @@ def main() -> int:
         print(f"Incremental medical watch failed: {exc}", file=sys.stderr)
         return 2
 
+    report["notifications"] = send_watch_notifications(report)
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         Path(args.output).parent.mkdir(parents=True, exist_ok=True)
