@@ -22,7 +22,7 @@ dev = [
   "pytest>=8.0",
   "ruff>=0.6",
 ]
-dashboard = ["streamlit>=1.40", "pillow>=13.1.0"]
+dashboard = ["streamlit>=1.40"]
 ml = ["spacy>=3.7,<4"]
 notifications = [
   "gpt4all>=2.0",
