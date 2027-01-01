@@ -285,3 +285,25 @@ python scripts/analyze_pubmed.py 'glioblastoma AND MRI' --retmax 20 --output pub
 ```
 
 L'option `--email` permet de transmettre une adresse de contact à NCBI. Le rapport conserve les identifiants PubMed et DOI pour la traçabilité. Les scores thématiques restent heuristiques ; les résultats doivent être relus et ne constituent pas une analyse clinique validée. Les tests de cette intégration sont hors ligne et utilisent des notices synthétiques.
+
+### Connecteur d'essais cliniques ClinicalTrials.gov
+
+Le module `src.sources.clinicaltrials` interroge l'API publique ClinicalTrials.gov v2
+et normalise les métadonnées des études : identifiant NCT, titre, statut, conditions,
+interventions, phases, sponsor et dates de début/fin.
+
+```python
+from src.sources import ClinicalTrialsClient
+
+client = ClinicalTrialsClient()
+trials = client.search("glioblastoma AND MRI", page_size=20)
+
+for trial in trials:
+    print(trial.nct_id, trial.status, trial.title)
+```
+
+Le connecteur déduplique les identifiants NCT et valide la requête et la taille de page.
+Il ne récupère pas les données individuelles des participants, n'évalue pas la qualité
+méthodologique d'un essai et ne détermine pas l'éligibilité d'un patient. Les statuts et
+métadonnées proviennent du registre public et peuvent évoluer. Les tests sont hors ligne
+et utilisent des réponses synthétiques.
