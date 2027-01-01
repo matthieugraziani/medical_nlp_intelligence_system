@@ -8,7 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from src.nlp.evaluation import load_jsonl
-from src.nlp.relevance import RelevanceNaiveBayes, evaluate_relevance_model
+from src.nlp.relevance import (
+    RelevanceNaiveBayes,
+    evaluate_relevance_model,
+    validate_relevance_splits,
+)
 
 
 def train_relevance_model(
@@ -17,6 +21,12 @@ def train_relevance_model(
 ) -> dict[str, Any]:
     """Fit on train only and evaluate on an explicit held-out test split."""
     examples = load_jsonl(dataset)
+    validation_report = validate_relevance_splits(examples)
+    if not validation_report["valid"]:
+        raise ValueError(
+            "Relevance corpus validation failed: "
+            + "; ".join(validation_report["errors"][:5])
+        )
     train_records = [item for item in examples if item.get("split") == "train"]
     validation_records = [item for item in examples if item.get("split") == "validation"]
     test_records = [item for item in examples if item.get("split") == "test"]
