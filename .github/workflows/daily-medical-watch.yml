@@ -57,7 +57,7 @@ jobs:
 
       - name: Run incremental medical watch
         run: |
-          python scripts/track_medical_watch.py "$WATCH_QUERY" \
+          python -m scripts.track_medical_watch "$WATCH_QUERY" \
             --database data/medical_watch.sqlite3 \
             --retmax "$WATCH_RETMAX" \
             --page-size "$WATCH_PAGE_SIZE" \
