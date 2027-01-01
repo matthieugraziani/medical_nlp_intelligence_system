@@ -9,6 +9,7 @@ description = "Medical literature, clinical-trial and regulatory intelligence pr
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+  "defusedxml>=0.7.1",
   "feedparser>=6.0",
   "fpdf>=1.7",
   "pandas>=2.0",
