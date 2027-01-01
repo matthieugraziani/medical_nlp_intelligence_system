@@ -425,3 +425,10 @@ La posture de sécurité et l'exception temporaire liée à une dépendance tran
 ## Releases
 
 Les versions sont définies dans `pyproject.toml`. Après mise à jour du changelog, pousser un tag `vX.Y.Z` pour déclencher la construction des distributions wheel/sdist et la création d'une GitHub Release. Aucune publication PyPI automatique n'est activée. Voir [le guide de release](docs/RELEASES.md).
+
+
+### Alertes facultatives
+
+Le workflow peut notifier les nouveautés et mises à jour par Slack (webhook entrant)
+ou par e-mail (SMTP STARTTLS). Sans secrets configurés, aucun message n'est envoyé.
+La configuration et les variables sont décrites dans [le guide d'exploitation](docs/OPERATIONS.md).
