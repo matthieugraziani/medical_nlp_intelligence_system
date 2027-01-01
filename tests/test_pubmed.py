@@ -47,3 +47,26 @@ def test_search_returns_empty_without_fetch(monkeypatch) -> None:
     client = PubMedClient()
     monkeypatch.setattr(client, "_fetch_xml", lambda endpoint, params: ET.fromstring(SEARCH_XML.replace("<Id>123</Id><Id>123</Id><Id>456</Id>", "")) if endpoint.startswith("esearch") else pytest.fail("efetch should not be called"))
     assert client.search("no results") == []
+
+
+def test_search_fetches_large_id_lists_in_bounded_batches(monkeypatch) -> None:
+    client = PubMedClient()
+    identifiers = [str(number) for number in range(1, 202)]
+    search_xml = "<eSearchResult><IdList>" + "".join(
+        f"<Id>{identifier}</Id>" for identifier in identifiers
+    ) + "</IdList></eSearchResult>"
+    calls = []
+
+    def fake_fetch(endpoint, params):
+        calls.append((endpoint, params))
+        if endpoint.startswith("esearch"):
+            return ET.fromstring(search_xml)
+        return ET.fromstring("<PubmedArticleSet />")
+
+    monkeypatch.setattr(client, "_fetch_xml", fake_fetch)
+    assert client.search("oncology", retmax=201) == []
+
+    fetch_calls = [params for endpoint, params in calls if endpoint.startswith("efetch")]
+    assert len(fetch_calls) == 2
+    assert len(fetch_calls[0]["id"].split(",")) == 200
+    assert fetch_calls[1]["id"] == "201"
