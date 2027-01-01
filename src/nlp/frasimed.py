@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import zipfile
 from collections import Counter
@@ -262,7 +263,11 @@ def import_frasimed_archive(
         text_paths = sorted(
             path for path in members if PurePosixPath(path).suffix.lower() == ".txt"
         )
-        paired_ann_paths = set()
+        paired_ann_paths = {
+            str(PurePosixPath(path).with_suffix(".ann"))
+            for path in text_paths
+            if str(PurePosixPath(path).with_suffix(".ann")) in members
+        }
 
         for text_path in text_paths:
             if max_documents is not None and len(records) >= max_documents:
@@ -271,11 +276,11 @@ def import_frasimed_archive(
             if ann_path not in members:
                 warnings.append(f"{text_path}: matching .ann file not found.")
                 continue
-            paired_ann_paths.add(ann_path)
-
             try:
-                text = archive.read(text_path).decode("utf-8-sig")
-                ann_text = archive.read(ann_path).decode("utf-8-sig")
+                text_bytes = archive.read(text_path)
+                ann_bytes = archive.read(ann_path)
+                text = text_bytes.decode("utf-8-sig")
+                ann_text = ann_bytes.decode("utf-8-sig")
             except UnicodeDecodeError as exc:
                 warnings.append(f"{text_path}: UTF-8 decoding failed: {exc}")
                 continue
@@ -349,6 +354,8 @@ def import_frasimed_archive(
                         "license": FRASIMED_LICENSE,
                         "text_member": text_path,
                         "annotation_member": ann_path,
+                        "text_sha256": hashlib.sha256(text_bytes).hexdigest(),
+                        "annotation_sha256": hashlib.sha256(ann_bytes).hexdigest(),
                     },
                 }
             )
