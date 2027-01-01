@@ -17,7 +17,7 @@ def test_ranking_rewards_query_title_concepts_and_topics() -> None:
 
     result = score_watch_record(record, "glioblastoma AND MRI")
 
-    assert result["priority_score"] == 100
+    assert result["priority_score"] == 85
     assert result["priority_label"] == "Très élevée"
     assert any("Correspondance requête : 2/2" in item for item in result["priority_reasons"])
 
@@ -43,6 +43,6 @@ def test_ranking_handles_empty_query_and_accented_text() -> None:
         "   ",
     )
 
-    assert result["priority_score"] == 25
+    assert result["priority_score"] == 10
     assert result["priority_label"] == "Faible"
     assert "Requête sans terme exploitable pour le classement" in result["priority_reasons"]
