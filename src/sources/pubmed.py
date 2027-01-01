@@ -6,7 +6,6 @@ fetch full-text articles or make clinical recommendations.
 
 from __future__ import annotations
 
-import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
