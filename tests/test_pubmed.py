@@ -1,0 +1,49 @@
+"""Tests for PubMed XML parsing and search orchestration."""
+
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from src.sources.pubmed import PubMedClient
+
+
+SEARCH_XML = """<eSearchResult><IdList><Id>123</Id><Id>123</Id><Id>456</Id></IdList></eSearchResult>"""
+ARTICLE_XML = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID><Article><ArticleTitle>Medical AI in oncology</ArticleTitle><Abstract><AbstractText Label="BACKGROUND">A synthetic abstract.</AbstractText></Abstract><AuthorList><Author><ForeName>Jane</ForeName><LastName>Doe</LastName></Author></AuthorList><Journal><Title>Journal of Tests</Title><JournalIssue><PubDate><Year>2025</Year><Month>Jan</Month></PubDate></JournalIssue></Journal><ELocationID EIdType="doi">10.1000/example</ELocationID></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"""
+
+
+def test_search_parses_metadata_and_deduplicates_ids(monkeypatch) -> None:
+    client = PubMedClient()
+    responses = iter([ET.fromstring(SEARCH_XML), ET.fromstring(ARTICLE_XML)])
+    calls = []
+
+    def fake_fetch(endpoint, params):
+        calls.append((endpoint, params))
+        return next(responses)
+
+    monkeypatch.setattr(client, "_fetch_xml", fake_fetch)
+    records = client.search("medical AI", retmax=5)
+
+    assert len(records) == 1
+    assert records[0].pmid == "123"
+    assert records[0].title == "Medical AI in oncology"
+    assert records[0].abstract == "A synthetic abstract."
+    assert records[0].authors == ("Jane Doe",)
+    assert records[0].doi == "10.1000/example"
+    assert records[0].publication_date == "2025-Jan"
+    assert calls[1][1]["id"] == "123,456"
+
+
+def test_search_rejects_empty_query() -> None:
+    with pytest.raises(ValueError, match="must not be empty"):
+        PubMedClient().search("   ")
+
+
+def test_search_rejects_invalid_retmax() -> None:
+    with pytest.raises(ValueError, match="retmax"):
+        PubMedClient().search("oncology", retmax=0)
+
+
+def test_search_returns_empty_without_fetch(monkeypatch) -> None:
+    client = PubMedClient()
+    monkeypatch.setattr(client, "_fetch_xml", lambda endpoint, params: ET.fromstring(SEARCH_XML.replace("<Id>123</Id><Id>123</Id><Id>456</Id>", "")) if endpoint.startswith("esearch") else pytest.fail("efetch should not be called"))
+    assert client.search("no results") == []
