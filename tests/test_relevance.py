@@ -8,6 +8,7 @@ from src.nlp.relevance import (
     RelevanceNaiveBayes,
     evaluate_relevance_model,
     split_relevance_records,
+    validate_relevance_splits,
 )
 
 
@@ -111,3 +112,15 @@ def test_relevance_evaluation_reports_per_class_metrics() -> None:
     assert metrics["examples"] == 2
     assert metrics["accuracy"] == 1.0
     assert metrics["per_class"]["relevant"]["f1"] == 1.0
+
+
+
+def test_relevance_split_validator_detects_document_leakage() -> None:
+    records = [
+        {**_example("doc-1", "relevant", "shared research text"), "split": "train"},
+        {**_example("doc-1", "relevant", "another passage"), "split": "test"},
+        {**_example("doc-3", "not_relevant", "other text"), "split": "validation"},
+    ]
+    report = validate_relevance_splits(records)
+    assert report["valid"] is False
+    assert any("doc-1" in error for error in report["errors"])
