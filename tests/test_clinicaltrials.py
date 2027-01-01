@@ -68,3 +68,38 @@ def test_search_handles_empty_results(monkeypatch) -> None:
     client = ClinicalTrialsClient()
     monkeypatch.setattr(client, "_fetch_json", lambda params: {"studies": []})
     assert client.search("no matching study") == []
+
+
+def test_search_follows_page_tokens_until_max_results(monkeypatch) -> None:
+    second_study = {
+        "protocolSection": {
+            "identificationModule": {
+                "nctId": "NCT76543210",
+                "briefTitle": "A second synthetic study",
+            }
+        }
+    }
+    client = ClinicalTrialsClient()
+    responses = iter(
+        [
+            {"studies": [STUDY], "nextPageToken": "next-page"},
+            {"studies": [STUDY, second_study]},
+        ]
+    )
+    calls = []
+
+    def fake_fetch(params):
+        calls.append(params)
+        return next(responses)
+
+    monkeypatch.setattr(client, "_fetch_json", fake_fetch)
+    records = client.search("glioblastoma", page_size=1, max_results=2)
+
+    assert [record.nct_id for record in records] == ["NCT01234567", "NCT76543210"]
+    assert calls[0]["pageSize"] == "1"
+    assert calls[1]["pageToken"] == "next-page"
+
+
+def test_search_validates_max_results() -> None:
+    with pytest.raises(ValueError, match="max_results"):
+        ClinicalTrialsClient().search("oncology", max_results=0)
