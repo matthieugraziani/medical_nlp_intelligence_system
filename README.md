@@ -15,67 +15,28 @@ les marchés publics et les informations réglementaires liées à l'IA médical
 
 ## Arborescence
 
+```text
+medical_nlp_intelligence_system/
+├── dashboard.py                 # Tableau de bord Streamlit
+├── main.py                      # Orchestrateur PDF et scheduler
+├── pyproject.toml               # Package Python, extras et commandes CLI
+├── requirements*.txt            # Dépendances par profil
+├── Dockerfile                   # Image du tableau de bord
+├── docker-compose.yml            # Volumes persistants et port 8501
+├── config/                      # Sources RSS, mots-clés et paramètres
+├── data/annotations/            # Schéma, corpus de démonstration et mapping
+├── docs/                        # Guides NLP, veille, annotation et déploiement
+├── scripts/                     # Collecte, validation, entraînement et analyse
+├── src/
+│   ├── agents/                  # Agents technologique, réglementaire et public
+│   ├── core/                    # Paramètres, scoring, utilitaires et logs
+│   ├── nlp/                     # Lexique, évaluation, topic ML et NER spaCy
+│   ├── notifications/           # E-mail et Slack optionnels
+│   ├── reporting/               # Génération PDF
+│   └── sources/                 # PubMed, essais, RSS, HTTP et SQLite
+├── tests/                       # Tests unitaires et d'intégration hors réseau
+└── .github/workflows/           # CI, veille quotidienne, ML et Docker
 ```
-veille_ia_medicale/
-│
-├── main.py                         # Point d'entrée — orchestrateur + scheduler
-├── requirements.txt
-├── .env.example                    # Template de configuration
-│
-├── config/                         # Constantes & configuration des sources
-│   ├── __init__.py
-│   └── sources.py                  # URLs RSS, mots-clés, palettes couleurs
-│
-├── src/                            # Code source
-│   ├── __init__.py
-│   │
-│   ├── core/                       # Socle technique partagé
-│   │   ├── __init__.py
-│   │   ├── settings.py             # Variables d'env (dataclass typée)
-│   │   ├── logger.py               # Factory de logger centralisé
-│   │   ├── utils.py                # Nettoyage texte + résumé LLM/extractif
-│   │   └── scoring.py              # Calcul des scores de priorité
-│   │
-│   ├── nlp/                        # Socle NLP médical déterministe
-│   │   ├── __init__.py
-│   │   ├── lexicon.py               # Concepts et thèmes médicaux de départ
-│   │   └── pipeline.py              # Extraction de mentions + classification explicable
-│   │
-│   ├── agents/                     # Agents de collecte de données
-│   │   ├── __init__.py
-│   │   ├── techwatch.py            # PubMed · ArXiv · Scholar · ClinicalTrials
-│   │   ├── marketwatch.py          # Veille concurrentielle
-│   │   ├── publicwatch.py          # Marchés publics (BOAMP)
-│   │   └── regulatory.py           # FDA · CE/MDR · HAS · ANSM · IMDRF
-│   │
-│   ├── reporting/                  # Génération du rapport PDF
-│   │   ├── __init__.py
-│   │   ├── pdf_helpers.py          # Primitives FPDF (blocs, couleurs, titres)
-│   │   └── pdf_builder.py          # Assemblage du rapport complet (5 sections)
-│   │
-│   └── notifications/              # Envoi des rapports
-│       ├── __init__.py
-│       ├── email_sender.py         # Envoi SMTP avec PDF en pièce jointe
-│       └── slack_sender.py         # Upload Slack
-│
-├── data/
-│   └── annotations/
-│       └── demo_gold.jsonl          # Petit jeu de démonstration annoté
-├── scripts/
-│   └── evaluate_nlp.py              # Évaluation reproductible du pipeline
-├── tests/                           # Tests unitaires
-│   ├── __init__.py
-│   ├── test_nlp.py
-│   └── test_nlp_evaluation.py
-│
-├── data/          → outputs/exports/   # CSVs générés par les agents
-├── logs/                               # Logs horodatés
-└── outputs/
-    ├── reports/                        # Rapports PDF générés
-    └── exports/                        # Exports CSV par source
-```
-
----
 
 ## Installation
 
