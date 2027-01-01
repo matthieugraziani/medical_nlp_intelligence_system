@@ -280,6 +280,16 @@ if filtered:
     selected_record = choices[selected_label]
     if selected_record.get("url"):
         st.markdown(f"[Ouvrir la notice source]({selected_record['url']})")
+    if relevance_model_loaded:
+        with st.expander("Prédiction du modèle de pertinence (expérimental)"):
+            st.write("Classe prédite :", selected_record.get("ml_relevance_prediction"))
+            model_scores = pd.DataFrame.from_dict(
+                selected_record.get("ml_relevance_scores", {}),
+                orient="index",
+                columns=["Score relatif"],
+            )
+            st.bar_chart(model_scores)
+            st.caption("Scores relatifs non calibrés, à vérifier par un humain.")
     st.write("Raisons du classement")
     for reason in selected_record.get("priority_reasons", []):
         st.write(f"- {reason}")
