@@ -69,7 +69,7 @@ _RULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (
         "case_report",
         "Cas clinique publié",
-        ("case report", "case reports"),
+        ("case report", "case reports", "rapport de cas", "cas clinique"),
     ),
     (
         "case_series",
