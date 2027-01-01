@@ -88,15 +88,15 @@ TECH_SOURCE_COLORS: dict[str, tuple[int, int, int]] = {
 REG_SOURCES: dict[str, list[dict]] = {
     "FDA": [
         {
-            "theme": "News & Devices IA",
+            "theme": "MedWatch — alertes de sécurité",
             "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
         },
         {
-            "theme": "Safety Communications",
+            "theme": "Communiqués FDA",
             "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
         },
         {
-            "theme": "Digital Health & IA Policy",
+            "theme": "Rappels FDA",
             "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml",
         },
     ],
@@ -128,7 +128,7 @@ REG_SOURCES: dict[str, list[dict]] = {
     ],
     "IMDRF": [
         {
-            "theme": "Guidelines internationaux DM",
+            "theme": "Documents et lignes directrices",
             "url": "https://www.imdrf.org/documents.xml",
         },
     ],
