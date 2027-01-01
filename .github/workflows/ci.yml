@@ -37,5 +37,7 @@ jobs:
         run: python -m compileall -q main.py dashboard.py config scripts src tests
       - name: Build strict documentation
         run: pip install -e ".[docs]" && mkdocs build --strict
+      - name: Build package distributions
+        run: pip install build twine && python -m build && twine check dist/*
       - name: Tests
         run: pytest

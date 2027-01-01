@@ -420,3 +420,8 @@ La CI de sécurité vérifie les dépendances, les motifs de secrets et les vuln
 
 
 La posture de sécurité et l'exception temporaire liée à une dépendance transitive Pillow sont documentées dans [docs/SECURITY.md](docs/SECURITY.md).
+
+
+## Releases
+
+Les versions sont définies dans `pyproject.toml`. Après mise à jour du changelog, pousser un tag `vX.Y.Z` pour déclencher la construction des distributions wheel/sdist et la création d'une GitHub Release. Aucune publication PyPI automatique n'est activée. Voir [le guide de release](docs/RELEASES.md).
