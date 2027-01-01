@@ -40,7 +40,8 @@ flowchart TD
 | `src/nlp/topic_model.py` | Experimental multi-label Naive Bayes classifier |
 | `src/nlp/ner_training.py` | Optional spaCy NER training pipeline |
 | `src/nlp/frasimed.py` | Provenance-preserving BRAT importer |
-| `dashboard.py` | Filtering, source health, record details, analytics charts and CSV export |\n| `src/reporting/watch_analytics.py` | Source-specific monthly trends and distribution summaries |
+| `dashboard.py` | Filtering, source health, record details, analytics charts and CSV export |
+| `src/reporting/watch_analytics.py` | Source-specific monthly trends and distribution summaries |
 
 ## Data flow
 
