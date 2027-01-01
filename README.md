@@ -349,3 +349,8 @@ streamlit run dashboard.py
 Par défaut, la base locale est `data/medical_watch.sqlite3`. Elle peut être déplacée avec la variable `MEDICAL_WATCH_DATABASE`. Pour alimenter le tableau de bord avec la veille quotidienne GitHub Actions, téléchargez l'artifact `medical-watch-report-...` depuis le run : il contient le rapport JSON et la base SQLite. Extrayez-les en conservant leurs chemins relatifs à la racine du dépôt.
 
 La collecte programmée conserve une base SQLite via le cache GitHub Actions et publie une copie de la base avec le rapport. Les artifacts expirent selon la rétention configurée ; ils ne constituent pas une sauvegarde permanente. Le classement reste heuristique et nécessite une revue humaine.
+
+
+### Robustesse des connecteurs HTTP
+
+Les connecteurs PubMed et ClinicalTrials.gov réessaient automatiquement les erreurs réseau et les réponses serveur temporaires avec un délai exponentiel borné. Les erreurs HTTP permanentes ne sont pas masquées. PubMed récupère les notices par lots pour éviter de construire une URL EFetch excessivement longue. Les tests de reprise réseau sont simulés et n'appellent pas les services externes.
