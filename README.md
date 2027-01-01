@@ -480,3 +480,9 @@ python scripts/predict_watch_relevance.py --database data/medical_watch.sqlite3 
 ```
 
 Les scores sont expérimentaux et non calibrés ; les décisions humaines restent prioritaires.
+
+
+### État du projet et prérequis d'exploitation
+
+Voir [l'état global du projet](docs/PROJECT_STATUS.md) pour les fonctionnalités livrées,
+les limites et les actions externes nécessaires avant une exploitation continue.
