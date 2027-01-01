@@ -307,3 +307,22 @@ Il ne récupère pas les données individuelles des participants, n'évalue pas 
 méthodologique d'un essai et ne détermine pas l'éligibilité d'un patient. Les statuts et
 métadonnées proviennent du registre public et peuvent évoluer. Les tests sont hors ligne
 et utilisent des réponses synthétiques.
+
+### Flux unifié de veille PubMed et ClinicalTrials.gov
+
+Le script `scripts/unified_medical_watch.py` interroge les deux connecteurs avec une
+requête, rassemble les résultats dans un schéma commun, déduplique chaque source par
+son identifiant (PMID ou NCT ID), trie les entrées par date et applique le pipeline NLP
+aux titres et aux résumés disponibles.
+
+```bash
+python scripts/unified_medical_watch.py 'glioblastoma AND MRI' --retmax 20 --page-size 20 --output medical-watch.json
+```
+
+Chaque entrée conserve sa source, son identifiant, son URL de référence, sa date et ses
+métadonnées propres. Attention : la date PubMed correspond à la publication, tandis que
+la date ClinicalTrials.gov utilisée ici correspond au début de l'étude ; leur ordre
+chronologique est donc indicatif et ne signifie pas que les événements sont comparables.
+Le flux n'effectue pas de rapprochement sémantique entre publications et essais. Les
+résultats NLP sont lexicaux, heuristiques et soumis à une revue humaine. Les tests utilisent
+des données synthétiques sans appels réseau.
