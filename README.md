@@ -134,6 +134,7 @@ ses scores ne constituent pas une mesure de performance médicale réelle.
 | SCHEDULE_TIME   | 09:00               | Heure de lancement automatique |
 | GPT4ALL_MODEL   | —                   | Modèle GPT4All (optionnel)     |
 | GPT4ALL_PATH    | —                   | Chemin vers le modèle          |
+| MARKETWATCH_FEEDS | []                | Tableau JSON de flux RSS HTTPS concurrents vérifiés |
 
 ---
 
@@ -364,7 +365,7 @@ Le script regroupe les passages par `doc_id` et maintient aussi les textes stric
 
 ### Veille élargie aux flux RSS
 
-La collecte incrémentale combine maintenant les API PubMed et ClinicalTrials.gov avec les flux ArXiv, les flux réglementaires FDA / CE-MDR / HAS / ANSM / IMDRF et le flux BOAMP. Le rapport expose un statut par source ; une panne isolée ne bloque pas les autres sources. MarketWatch reste explicitement non configuré tant qu'une source concurrentielle vérifiable n'est pas définie. Les signaux réglementaires et marchés publics sont des heuristiques de tri, pas des évaluations juridiques.
+La collecte incrémentale combine maintenant les API PubMed et ClinicalTrials.gov avec les flux ArXiv, les flux réglementaires FDA / CE-MDR / HAS / ANSM / IMDRF et le flux BOAMP. MarketWatch accepte en plus des flux concurrents HTTPS configurés explicitement dans `MARKETWATCH_FEEDS`. Le rapport expose un statut par source ; une panne isolée ne bloque pas les autres sources. Les signaux réglementaires, concurrents et marchés publics sont des heuristiques de tri, pas des évaluations juridiques.
 
 
 ## Déploiement Docker
