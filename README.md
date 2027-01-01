@@ -258,3 +258,19 @@ python scripts/analyze_medical_document.py chemin/vers/document.txt --output ana
 ```
 
 Le rapport contient les mentions reconnues, leurs offsets dans le texte d'origine, les thèmes détectés et les limites du moteur. Le document est lu localement ; son contenu n'est pas envoyé à une API ni enregistré dans le dépôt. Vérifiez les résultats manuellement : l'extraction reste lexicale et exploratoire.
+
+
+### Connecteur de littérature scientifique PubMed
+
+Le module `src.sources.pubmed` interroge l'API officielle NCBI E-utilities (ESearch puis EFetch) et retourne des notices structurées : PMID, titre, résumé, auteurs, revue, date de publication et DOI lorsqu'il est disponible.
+
+```python
+from src.sources import PubMedClient
+
+client = PubMedClient(email="contact@example.org")
+articles = client.search('("glioblastoma"[Title/Abstract]) AND ("artificial intelligence"[Title/Abstract])', retmax=20)
+for article in articles:
+    print(article.pmid, article.title, article.doi)
+```
+
+Le connecteur déduplique les PMID, valide les paramètres et ne télécharge pas les textes intégraux. Les notices et résumés récupérés sont des contenus externes : conservez leur provenance et leurs conditions d'utilisation. Le pipeline NLP peut ensuite analyser `article.title + "\\n" + article.abstract`, mais ses résultats restent exploratoires et nécessitent une revue humaine. Les tests utilisent uniquement des réponses XML synthétiques et n'appellent pas le réseau.
