@@ -48,3 +48,21 @@ offset caractère n'est annoté par cette interface.
 
 Les labels humains eux-mêmes peuvent être subjectifs. Conservez les critères
 d'annotation, la requête utilisée et la provenance pour interpréter les résultats.
+
+
+## Entraîner un classifieur de pertinence expérimental
+
+Après avoir collecté suffisamment d'exemples dans les deux classes :
+
+```bash
+python scripts/split_relevance_corpus.py outputs/watch-feedback.jsonl \
+  --output outputs/watch-feedback-split.jsonl
+python scripts/train_relevance_model.py outputs/watch-feedback-split.jsonl \
+  --output models/medical-relevance-naive-bayes.json
+```
+
+Le classifieur est un baseline Multinomial Naive Bayes sans dépendance ML
+supplémentaire. Il exige des labels humains dans les deux classes, vérifie les
+fuites entre splits et publie précision, rappel, F1, accuracy et matrice de
+confusion sur le test. Les scores ne sont pas calibrés et ne constituent pas
+une validation scientifique ou clinique. Voir [le protocole du modèle](RELEVANCE_MODEL.md).

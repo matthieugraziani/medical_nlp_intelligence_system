@@ -47,6 +47,7 @@ nav:
       - Classification thématique: NLP_TOPIC_MODEL.md
       - Extraction NER: NLP_NER_TRAINING.md
       - Revue humaine: FEEDBACK_ANNOTATION.md
+      - Classifieur de pertinence: RELEVANCE_MODEL.md
   - Releases: RELEASES.md
   - Sécurité: SECURITY.md
   - Confidentialité des données: DATA_PRIVACY.md

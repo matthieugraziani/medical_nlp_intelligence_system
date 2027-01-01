@@ -17,6 +17,8 @@ flowchart TD
     STORE --> UI
     UI --> FEEDBACK[(SQLite human feedback)]
     FEEDBACK --> EXPORT[Local relevance JSONL]
+    EXPORT --> SPLITREL[Leakage-aware relevance splits]
+    SPLITREL --> RELMODEL[Experimental relevance model]
     JSON --> ART[GitHub Actions artifact]
     CORPUS[Reviewed annotation corpus] --> SPLIT[Leakage-aware split]
     SPLIT --> TOPIC[Naive Bayes topic model]
@@ -45,6 +47,7 @@ flowchart TD
 | `dashboard.py` | Filtering, source health, record details, analytics charts and CSV export |
 | `src/reporting/watch_analytics.py` | Source-specific monthly trends and distribution summaries |
 | `src/nlp/feedback.py` | Local human relevance labels and provenance-preserving JSONL export |
+| `src/nlp/relevance.py` | Human-label split validation and experimental multinomial Naive Bayes relevance model |
 
 ## Data flow
 
@@ -53,6 +56,7 @@ flowchart TD
 3. NLP and source-specific heuristics assign triage scores and explanations; scientific records receive a study-design label where evidence is explicit.
 4. Candidate cross-source links are created only when medical concept IDs and text terms overlap; they are descriptive links, not clinical relations.
 5. Human relevance labels are stored separately from source records and exported locally for future evaluation.
+6. A relevance baseline can be trained only on explicitly split human-reviewed examples; metrics are reported on the held-out test split.
 4. SQLite compares the current record hash with the last stored version.
 5. The report lists new, updated and unchanged items and source errors.
 6. Dashboard and GitHub artifact expose the same report.
