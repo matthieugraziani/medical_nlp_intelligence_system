@@ -20,6 +20,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": ["oncology", "medical_imaging"],
             "doc_id": "train-1",
             "split": "train",
+            "review_status": "adjudicated",
         },
         {
             "text": "Glioblastoma tumor",
@@ -50,6 +51,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": ["oncology"],
             "doc_id": "test-1",
             "split": "test",
+            "review_status": "adjudicated",
         },
         {
             "text": "MRI",
