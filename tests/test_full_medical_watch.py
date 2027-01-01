@@ -17,6 +17,9 @@ def base_feed():
 
 def test_full_feed_collects_rss_and_reports_partial_source_failures(monkeypatch) -> None:
     monkeypatch.setattr(
+        "scripts.full_medical_watch.load_marketwatch_feeds", lambda: []
+    )
+    monkeypatch.setattr(
         "scripts.full_medical_watch.build_unified_feed",
         lambda *args, **kwargs: base_feed(),
     )
@@ -70,6 +73,9 @@ def test_full_feed_collects_rss_and_reports_partial_source_failures(monkeypatch)
 
 def test_full_feed_uses_rss_when_both_structured_apis_fail(monkeypatch) -> None:
     monkeypatch.setattr(
+        "scripts.full_medical_watch.load_marketwatch_feeds", lambda: []
+    )
+    monkeypatch.setattr(
         "scripts.full_medical_watch.build_unified_feed",
         lambda *args, **kwargs: (_ for _ in ()).throw(
             RuntimeError("PubMed and ClinicalTrials unavailable")
@@ -109,6 +115,9 @@ def test_full_feed_fails_when_no_configured_source_succeeds(monkeypatch) -> None
     import pytest
 
     monkeypatch.setattr(
+        "scripts.full_medical_watch.load_marketwatch_feeds", lambda: []
+    )
+    monkeypatch.setattr(
         "scripts.full_medical_watch.build_unified_feed",
         lambda *args, **kwargs: (_ for _ in ()).throw(
             RuntimeError("API outage")
@@ -123,3 +132,44 @@ def test_full_feed_fails_when_no_configured_source_succeeds(monkeypatch) -> None
 
     with pytest.raises(RuntimeError, match="All configured medical watch sources failed"):
         build_full_medical_feed("glioblastoma")
+
+
+
+def test_full_feed_collects_operator_configured_competitor_feed(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.build_unified_feed",
+        lambda *args, **kwargs: base_feed(),
+    )
+    monkeypatch.setattr("scripts.full_medical_watch.TECH_SOURCES", {})
+    monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
+    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.load_marketwatch_feeds",
+        lambda: [
+            {
+                "name": "Example MedTech",
+                "url": "https://example.org/company.xml",
+                "theme": "Medical imaging",
+            }
+        ],
+    )
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.fetch_rss_records",
+        lambda url, *, source, theme, limit: [
+            {
+                "source": source,
+                "source_id": "company-update-1",
+                "title": "New medical imaging platform",
+                "date": "2027-01-01",
+                "text": "Public company update",
+                "url": url,
+                "metadata": {"theme": theme},
+            }
+        ],
+    )
+
+    report = build_full_medical_feed("medical imaging")
+
+    assert report["source_status"]["MarketWatch"] == "ok"
+    assert report["source_status"]["Example MedTech"] == "ok"
+    assert report["source_counts"]["Example MedTech"] == 1
