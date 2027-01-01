@@ -377,3 +377,15 @@ python scripts/train_ner_model.py path/to/annotated-corpus.jsonl --output models
 ```
 
 Le corpus de démonstration n'est pas un jeu d'entraînement valable. Le modèle est un point de départ technique, non un modèle médical validé. Voir [la documentation NER](docs/NLP_NER_TRAINING.md).
+
+
+### Créer les splits du corpus sans fuite de documents
+
+Avant d'entraîner le classifieur ou le NER, assignez les documents entiers aux splits :
+
+```bash
+python scripts/split_corpus.py annotated-corpus.jsonl --output annotated-corpus-split.jsonl --seed 42
+python scripts/validate_corpus.py annotated-corpus-split.jsonl
+```
+
+Le script regroupe les passages par `doc_id` et maintient aussi les textes strictement identiques dans le même split. Il exige au moins trois groupes indépendants. Voir [la procédure de découpage](docs/CORPUS_SPLITTING.md).

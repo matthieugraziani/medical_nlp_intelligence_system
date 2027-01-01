@@ -11,7 +11,8 @@ pip install -r requirements-ml.txt
 ## Corpus requirements
 
 The JSONL corpus must pass `scripts/validate_corpus.py` and contain explicit,
-non-empty `train` and `test` splits. Every split-assigned record needs a stable
+non-empty `train` and `test` splits. Create group-safe assignments with
+`python scripts/split_corpus.py corpus.jsonl --output corpus-split.jsonl` before training. Every split-assigned record needs a stable
 `doc_id`; all passages from one source document must remain in the same split.
 The validator rejects document and identical-text leakage across splits.
 
