@@ -94,6 +94,10 @@ cp .env.example .env
 # Lancement immédiat
 python main.py --now
 
+# Tableau de bord interactif de la veille PubMed / ClinicalTrials.gov
+pip install -r requirements-dashboard.txt
+streamlit run dashboard.py
+
 # Mode scheduler (selon SCHEDULE_DAY / SCHEDULE_TIME dans .env)
 python main.py
 
@@ -331,3 +335,17 @@ des données synthétiques sans appels réseau.
 ### Classement explicable des nouveautés
 
 Le flux unifié attribue à chaque notice un score de priorité de 0 à 100, un libellé et des raisons de classement. Le score combine la couverture des termes de la requête, leur présence dans le titre, les concepts et thèmes détectés par le lexique NLP, ainsi que la disponibilité d'un résumé. Il sert uniquement à trier les notices par rapport à la requête : ce n'est ni une probabilité, ni une mesure de qualité scientifique ou de niveau de preuve. Voir [la méthode et ses limites](docs/WATCH_SCORING.md).
+
+
+## Tableau de bord de la veille
+
+Le tableau de bord Streamlit permet de lancer une collecte à la demande, consulter les notices conservées dans SQLite, filtrer par source et rechercher dans les titres, résumés et métadonnées.
+
+```bash
+pip install -r requirements-dashboard.txt
+streamlit run dashboard.py
+```
+
+Par défaut, la base locale est `data/medical_watch.sqlite3`. Elle peut être déplacée avec la variable `MEDICAL_WATCH_DATABASE`. Pour alimenter le tableau de bord avec la veille quotidienne GitHub Actions, téléchargez l'artifact `medical-watch-report-...` depuis le run : il contient le rapport JSON et la base SQLite. Extrayez-les en conservant leurs chemins relatifs à la racine du dépôt.
+
+La collecte programmée conserve une base SQLite via le cache GitHub Actions et publie une copie de la base avec le rapport. Les artifacts expirent selon la rétention configurée ; ils ne constituent pas une sauvegarde permanente. Le classement reste heuristique et nécessite une revue humaine.
