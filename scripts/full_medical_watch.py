@@ -1,0 +1,192 @@
+"""Combine API and RSS sources into a unified medical-intelligence feed."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from config.sources import REG_SOURCES, TECH_SOURCES
+from scripts.unified_medical_watch import _date_key, build_unified_feed
+from src.core.scoring import reg_priority, tech_priority
+from src.core.watch_scoring import score_watch_record
+from src.nlp import MedicalNLP
+from src.sources.rss import fetch_rss_records
+
+_BOAMP_RSS_URL = "https://www.boamp.fr/rss"
+_BOAMP_THEME = "Marchés publics — santé et technologies médicales"
+
+
+def _enrich_rss_record(
+    record: dict[str, Any],
+    query: str,
+    pipeline: MedicalNLP,
+    *,
+    category: str,
+) -> dict[str, Any]:
+    """Add NLP, query relevance and category-specific source signals."""
+    analysis = pipeline.analyze(
+        "\n".join((record.get("title", ""), record.get("text", "")))
+    )
+    record["mentions"] = [
+        {
+            "concept_id": item.concept_id,
+            "label": item.label,
+            "text": item.text,
+            "start": item.start,
+            "end": item.end,
+        }
+        for item in analysis.mentions
+    ]
+    record["topics"] = [
+        {
+            "topic": item.topic,
+            "matches": list(item.matches),
+            "score": item.score,
+        }
+        for item in analysis.topics
+    ]
+    record["source_type"] = category
+
+    if category == "regulatory":
+        score, label = reg_priority(
+            record["title"], record["text"], record["source"]
+        )
+        record["regulatory_priority"] = score
+        record["regulatory_priority_label"] = label
+    elif category == "public_procurement":
+        record["source_priority"] = tech_priority(
+            record["title"], record["text"]
+        )
+
+    record.update(score_watch_record(record, query))
+    return record
+
+
+def build_full_medical_feed(
+    query: str,
+    *,
+    retmax: int = 20,
+    page_size: int = 20,
+    max_trials: int | None = None,
+    rss_limit: int = 20,
+    email: str | None = None,
+) -> dict[str, Any]:
+    """Collect PubMed, trials, ArXiv, regulatory RSS and public tenders."""
+    report = build_unified_feed(
+        query,
+        retmax=retmax,
+        page_size=page_size,
+        max_trials=max_trials,
+        email=email,
+    )
+    records = list(report["records"])
+    seen = {
+        (str(item.get("source", "")), str(item.get("source_id", "")))
+        for item in records
+    }
+    source_status = dict(report["source_status"])
+    source_errors = dict(report["source_errors"])
+    pipeline = MedicalNLP()
+
+    def collect_group(
+        source: str,
+        feeds: list[dict[str, Any]],
+        *,
+        category: str,
+    ) -> None:
+        configured = [
+            item for item in feeds if str(item.get("url", "")).strip()
+        ]
+        if not configured:
+            source_status[source] = "not_configured"
+            return
+
+        successes = 0
+        failures = 0
+        for feed_info in configured:
+            theme = str(feed_info.get("theme", source))
+            url = str(feed_info["url"])
+            try:
+                items = fetch_rss_records(
+                    url,
+                    source=source,
+                    theme=theme,
+                    limit=rss_limit,
+                )
+                successes += 1
+            except Exception as exc:
+                failures += 1
+                source_errors[f"{source} / {theme}"] = (
+                    f"{type(exc).__name__}: {exc}"
+                )
+                continue
+
+            for item in items:
+                key = (source, str(item["source_id"]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                records.append(
+                    _enrich_rss_record(
+                        item,
+                        query,
+                        pipeline,
+                        category=category,
+                    )
+                )
+
+        if failures and successes:
+            source_status[source] = "partial"
+        elif failures:
+            source_status[source] = "error"
+        else:
+            source_status[source] = "ok"
+
+    # PubMed and ClinicalTrials.gov use their dedicated structured API clients.
+    for source, feeds in TECH_SOURCES.items():
+        if source in {"PubMed", "ClinicalTrials"}:
+            continue
+        collect_group(source, feeds, category="scientific_rss")
+
+    for source, feeds in REG_SOURCES.items():
+        collect_group(source, feeds, category="regulatory")
+
+    collect_group(
+        "BOAMP",
+        [{"theme": _BOAMP_THEME, "url": _BOAMP_RSS_URL}],
+        category="public_procurement",
+    )
+    source_status["MarketWatch"] = "not_configured"
+
+    records.sort(
+        key=lambda item: (
+            int(item.get("priority_score", 0)),
+            _date_key(str(item.get("date", ""))),
+            str(item.get("source", "")),
+            str(item.get("source_id", "")),
+        ),
+        reverse=True,
+    )
+    source_counts: dict[str, int] = {}
+    for item in records:
+        source = str(item.get("source", "Unknown"))
+        source_counts[source] = source_counts.get(source, 0) + 1
+
+    report["records"] = records
+    report["result_count"] = len(records)
+    report["source_counts"] = source_counts
+    report["source_status"] = source_status
+    report["source_errors"] = source_errors
+    report["limitations"] = list(report["limitations"]) + [
+        "RSS sources may be unavailable, change format, or return incomplete entries; check source_status and source_errors.",
+        "MarketWatch has no verified connector configured and therefore returns no competitor data.",
+        "Regulatory priority is a keyword heuristic and requires review against the original authority notice.",
+        "Public procurement relevance is a lexical triage signal, not a legal or procurement assessment.",
+    ]
+    report["collection_scope"] = [
+        "PubMed",
+        "ClinicalTrials.gov",
+        "ArXiv RSS",
+        "FDA / CE-MDR / HAS / ANSM / IMDRF RSS",
+        "BOAMP public procurement RSS",
+    ]
+    return report
