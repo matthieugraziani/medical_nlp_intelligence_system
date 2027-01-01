@@ -66,3 +66,60 @@ def test_full_feed_collects_rss_and_reports_partial_source_failures(monkeypatch)
     assert report["source_status"]["MarketWatch"] == "not_configured"
     assert any("ArXiv / Computer vision" in key for key in report["source_errors"])
     assert report["source_counts"]["ArXiv"] == 1
+
+
+def test_full_feed_uses_rss_when_both_structured_apis_fail(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.build_unified_feed",
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            RuntimeError("PubMed and ClinicalTrials unavailable")
+        ),
+    )
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.TECH_SOURCES",
+        {"ArXiv": [{"theme": "Medical imaging", "url": "https://example.org/rss"}]},
+    )
+    monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
+    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.fetch_rss_records",
+        lambda url, *, source, theme, limit: [
+            {
+                "source": source,
+                "source_id": "arxiv-1",
+                "title": "Glioblastoma MRI",
+                "date": "2027-01-01",
+                "text": "Synthetic abstract",
+                "url": url,
+                "metadata": {"theme": theme},
+            }
+        ],
+    )
+
+    report = build_full_medical_feed("glioblastoma")
+
+    assert report["result_count"] == 1
+    assert report["source_status"]["PubMed"] == "error"
+    assert report["source_status"]["ClinicalTrials.gov"] == "error"
+    assert report["source_status"]["ArXiv"] == "ok"
+
+
+def test_full_feed_fails_when_no_configured_source_succeeds(monkeypatch) -> None:
+    import pytest
+
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.build_unified_feed",
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            RuntimeError("API outage")
+        ),
+    )
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.TECH_SOURCES",
+        {"Google Scholar": [{"theme": "Empty", "url": ""}]},
+    )
+    monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
+    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+
+    with pytest.raises(RuntimeError, match="All configured medical watch sources failed"):
+        build_full_medical_feed("glioblastoma")
