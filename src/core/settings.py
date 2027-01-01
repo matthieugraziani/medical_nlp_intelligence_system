@@ -18,17 +18,17 @@ load_dotenv()
 @dataclass(frozen=True)
 class Settings:
     # ── Répertoires ──────────────────────────────────────────
-    base_dir:    Path = field(default_factory=lambda: Path(__file__).resolve().parents[3])
-    log_dir:     Path = field(default_factory=lambda: Path("logs"))
-    data_dir:    Path = field(default_factory=lambda: Path("outputs/exports"))
-    reports_dir: Path = field(default_factory=lambda: Path("outputs/reports"))
+    base_dir:    Path = field(default_factory=lambda: Path(__file__).resolve().parents[2])
+    log_dir:     Path = field(default_factory=lambda: Path(__file__).resolve().parents[2] / "logs")
+    data_dir:    Path = field(default_factory=lambda: Path(__file__).resolve().parents[2] / "outputs" / "exports")
+    reports_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parents[2] / "outputs" / "reports")
 
     # ── SMTP ─────────────────────────────────────────────────
     smtp_email:     str = field(default_factory=lambda: os.getenv("SMTP_EMAIL", ""))
     smtp_password:  str = field(default_factory=lambda: os.getenv("SMTP_PASSWORD", ""))
     smtp_server:    str = field(default_factory=lambda: os.getenv("SMTP_SERVER", "smtp.gmail.com"))
     smtp_port:      int = field(default_factory=lambda: int(os.getenv("SMTP_PORT", 587)))
-    email_receiver: str = field(default_factory=lambda: os.getenv("EMAIL_RECEIVER", "destinataire@example.com"))
+    email_receiver: str = field(default_factory=lambda: os.getenv("EMAIL_RECEIVER", ""))
 
     # ── Slack ────────────────────────────────────────────────
     slack_token:   str = field(default_factory=lambda: os.getenv("SLACK_TOKEN", ""))
@@ -46,7 +46,7 @@ class Settings:
         """Émet des avertissements si des variables critiques sont absentes."""
         from src.core.logger import get_logger
         log = get_logger(__name__)
-        missing = [v for v in ("SMTP_EMAIL", "SMTP_PASSWORD", "SMTP_SERVER") if not os.getenv(v)]
+        missing = [v for v in ("SMTP_EMAIL", "SMTP_PASSWORD", "SMTP_SERVER", "EMAIL_RECEIVER") if not os.getenv(v)]
         if missing:
             log.warning("Variables SMTP manquantes : %s — emails desactives.", ", ".join(missing))
         if not self.slack_token:
