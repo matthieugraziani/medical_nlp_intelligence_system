@@ -6,8 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from src.nlp.evaluation import load_jsonl
-from src.nlp.relevance import split_relevance_records
+from src.nlp.relevance import load_relevance_jsonl, split_relevance_records
 
 
 def main() -> int:
@@ -22,7 +21,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         records, report = split_relevance_records(
-            load_jsonl(args.dataset),
+            load_relevance_jsonl(args.dataset),
             train_ratio=args.train_ratio,
             validation_ratio=args.validation_ratio,
             test_ratio=args.test_ratio,
