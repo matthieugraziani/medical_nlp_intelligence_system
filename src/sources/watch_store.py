@@ -95,6 +95,35 @@ class MedicalWatchStore:
                     )
         return {"counts": counts, "events": events}
 
+    def list_records(
+        self,
+        *,
+        source: str | None = None,
+        limit: int = 500,
+    ) -> list[dict[str, Any]]:
+        """Return the most recently observed records, optionally filtered by source."""
+        if not 1 <= limit <= 5000:
+            raise ValueError("limit must be between 1 and 5000")
+
+        sql = "SELECT payload, first_seen, last_seen FROM watched_records "
+        params: list[Any] = []
+        if source:
+            sql += "WHERE source = ? "
+            params.append(source)
+        sql += "ORDER BY last_seen DESC, source, source_id LIMIT ?"
+        params.append(limit)
+
+        with self._connect() as connection:
+            rows = connection.execute(sql, params).fetchall()
+
+        records = []
+        for row in rows:
+            record = json.loads(row["payload"])
+            record["first_seen"] = row["first_seen"]
+            record["last_seen"] = row["last_seen"]
+            records.append(record)
+        return records
+
     def count(self) -> int:
         """Return the number of unique records stored."""
         with self._connect() as connection:
