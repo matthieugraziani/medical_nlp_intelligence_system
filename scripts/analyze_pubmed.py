@@ -18,7 +18,7 @@ def analyze_articles(query: str, *, retmax: int = 20, email: str | None = None) 
     pipeline = MedicalNLP()
     results: list[dict[str, Any]] = []
     for article in articles:
-        text = "\\n".join(part for part in (article.title, article.abstract) if part)
+        text = "\n".join(part for part in (article.title, article.abstract) if part)
         analysis = pipeline.analyze(text)
         results.append(
             {
@@ -73,7 +73,7 @@ def main() -> int:
         return 2
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
-        Path(args.output).write_text(rendered + "\\n", encoding="utf-8")
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
     else:
         print(rendered)
     return 0
