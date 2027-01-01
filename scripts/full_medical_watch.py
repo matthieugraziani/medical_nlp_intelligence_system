@@ -9,6 +9,7 @@ from scripts.unified_medical_watch import _date_key, build_unified_feed
 from src.core.scoring import reg_priority, tech_priority
 from src.core.watch_scoring import score_watch_record
 from src.nlp import MedicalNLP
+from src.sources.marketwatch import load_marketwatch_feeds
 from src.sources.rss import fetch_rss_records
 
 _BOAMP_RSS_URL = "https://www.boamp.fr/rss"
@@ -52,7 +53,7 @@ def _enrich_rss_record(
         )
         record["regulatory_priority"] = score
         record["regulatory_priority_label"] = label
-    elif category == "public_procurement":
+    elif category in {"public_procurement", "competitor_news"}:
         record["source_priority"] = tech_priority(
             record["title"], record["text"]
         )
@@ -182,7 +183,25 @@ def build_full_medical_feed(
         [{"theme": _BOAMP_THEME, "url": _BOAMP_RSS_URL}],
         category="public_procurement",
     )
-    source_status["MarketWatch"] = "not_configured"
+    market_feeds = load_marketwatch_feeds()
+    if not market_feeds:
+        source_status["MarketWatch"] = "not_configured"
+    else:
+        market_statuses = []
+        for feed_info in market_feeds:
+            source = feed_info["name"]
+            collect_group(
+                source,
+                [feed_info],
+                category="competitor_news",
+            )
+            market_statuses.append(source_status[source])
+        if all(status == "ok" for status in market_statuses):
+            source_status["MarketWatch"] = "ok"
+        elif any(status in {"ok", "partial"} for status in market_statuses):
+            source_status["MarketWatch"] = "partial"
+        else:
+            source_status["MarketWatch"] = "error"
 
     records.sort(
         key=lambda item: (
@@ -205,7 +224,7 @@ def build_full_medical_feed(
     report["source_errors"] = source_errors
     report["limitations"] = list(report["limitations"]) + [
         "RSS sources may be unavailable, change format, or return incomplete entries; check source_status and source_errors.",
-        "MarketWatch has no verified connector configured and therefore returns no competitor data.",
+        "MarketWatch only reads operator-configured HTTPS RSS feeds; coverage depends on the configured publishers.",
         "Regulatory priority is a keyword heuristic and requires review against the original authority notice.",
         "Public procurement relevance is a lexical triage signal, not a legal or procurement assessment.",
     ]
@@ -223,5 +242,6 @@ def build_full_medical_feed(
         "ArXiv RSS",
         "FDA / CE-MDR / HAS / ANSM / IMDRF RSS",
         "BOAMP public procurement RSS",
+        "MarketWatch configured competitor RSS feeds",
     ]
     return report
