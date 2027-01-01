@@ -28,7 +28,9 @@ jobs:
         run: python -m pip install --upgrade pip pip-audit bandit
       - name: Audit runtime and optional dependencies
         run: |
-          pip-audit \
+          # Temporary exception: patched Pillow 13.1.0 is not yet available
+          # from the configured package index; see docs/SECURITY.md.
+          pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
             -r requirements.txt \
             -r requirements-dashboard.txt \
             -r requirements-ml.txt \
