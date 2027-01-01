@@ -5,9 +5,35 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "medical-nlp-intelligence-system"
 version = "0.1.0"
-description = "Medical literature and regulatory intelligence prototype"
+description = "Medical literature, clinical-trial and regulatory intelligence prototype"
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = [
+  "feedparser>=6.0",
+  "fpdf>=1.7",
+  "pandas>=2.0",
+  "python-dotenv>=1.0",
+  "schedule>=1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.10",
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+dashboard = ["streamlit>=1.40"]
+ml = ["spacy>=3.7,<4"]
+notifications = [
+  "gpt4all>=2.0",
+  "slack-sdk>=3.0",
+]
+
+[project.scripts]
+medical-watch = "scripts.track_medical_watch:main"
+medical-nlp-split-corpus = "scripts.split_corpus:main"
+medical-nlp-train-topic = "scripts.train_topic_model:main"
+medical-nlp-train-ner = "scripts.train_ner_model:main"
 
 [tool.pytest.ini_options]
 testpaths = ["test", "tests"]
@@ -24,4 +50,4 @@ select = ["E4", "E7", "E9", "F"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["config*", "src*"]
+include = ["config*", "scripts*", "src*"]
