@@ -34,6 +34,7 @@ flowchart TD
 | `src/sources/watch_store.py` | SQLite persistence and new/updated/unchanged detection |
 | `scripts/full_medical_watch.py` | Unified API + RSS collection and source health |
 | `src/nlp/pipeline.py` | Deterministic lexicon-based entity/topic analysis |
+| `src/nlp/study_design.py` | Explainable study-design classification from publication metadata and text |
 | `src/nlp/topic_model.py` | Experimental multi-label Naive Bayes classifier |
 | `src/nlp/ner_training.py` | Optional spaCy NER training pipeline |
 | `src/nlp/frasimed.py` | Provenance-preserving BRAT importer |
@@ -43,7 +44,7 @@ flowchart TD
 
 1. Structured APIs and RSS sources are queried independently.
 2. Each item is normalized to a source ID, title, date, summary and URL.
-3. NLP and source-specific heuristics assign triage scores and explanations.
+3. NLP and source-specific heuristics assign triage scores and explanations; scientific records receive a study-design label where evidence is explicit.
 4. SQLite compares the current record hash with the last stored version.
 5. The report lists new, updated and unchanged items and source errors.
 6. Dashboard and GitHub artifact expose the same report.

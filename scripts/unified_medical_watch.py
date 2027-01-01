@@ -12,6 +12,7 @@ from typing import Any
 
 from src.core.watch_scoring import score_watch_record
 from src.nlp import MedicalNLP
+from src.nlp.study_design import classify_study_design
 from src.sources import ClinicalTrialsClient, PubMedClient
 
 _MONTHS = {
@@ -116,6 +117,7 @@ def build_unified_feed(
         records.append(
             {
                 "source": "PubMed",
+                "source_type": "scientific_publication",
                 "source_id": source_id,
                 "title": article.title,
                 "date": article.publication_date,
@@ -125,6 +127,7 @@ def build_unified_feed(
                     "authors": list(article.authors),
                     "journal": article.journal,
                     "doi": article.doi,
+                    "publication_types": list(article.publication_types),
                 },
                 **_nlp_fields(text, pipeline),
             }
@@ -143,6 +146,7 @@ def build_unified_feed(
         records.append(
             {
                 "source": "ClinicalTrials.gov",
+                "source_type": "clinical_trial_registry",
                 "source_id": source_id,
                 "title": trial.title,
                 "date": trial.start_date,
@@ -162,6 +166,14 @@ def build_unified_feed(
 
     for record in records:
         record.update(score_watch_record(record, query))
+        record.update(
+            classify_study_design(
+                title=record.get("title", ""),
+                text=record.get("text", ""),
+                source=record.get("source", ""),
+                publication_types=record.get("metadata", {}).get("publication_types", []),
+            )
+        )
 
     records.sort(
         key=lambda item: (item["priority_score"], _date_key(item["date"]), item["source"], item["source_id"]),

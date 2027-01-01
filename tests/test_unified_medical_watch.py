@@ -74,6 +74,8 @@ def test_unified_feed_combines_sources_deduplicates_and_sorts(monkeypatch) -> No
     assert report["records"][1]["source"] == "PubMed"
     assert report["records"][1]["url"].endswith("/100/")
     assert report["records"][1]["metadata"]["doi"] == "10.1000/demo"
+    assert report["records"][1]["study_design"] == "unknown"
+    assert report["records"][0]["study_design"] == "clinical_trial_registry"
     assert any("not a trained" in item for item in report["limitations"])
 
 

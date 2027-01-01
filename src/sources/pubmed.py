@@ -28,11 +28,13 @@ class PubMedArticle:
     publication_date: str
     doi: str | None
     source: str = "PubMed"
+    publication_types: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable representation."""
         result = asdict(self)
         result["authors"] = list(self.authors)
+        result["publication_types"] = list(self.publication_types)
         return result
 
 
@@ -93,6 +95,11 @@ class PubMedClient:
             cls._text(pub_date_node.find(tag)) for tag in ("Year", "Month", "Day")
             if pub_date_node is not None and cls._text(pub_date_node.find(tag))
         )
+        publication_types = tuple(
+            value
+            for node in article.findall(".//PublicationTypeList/PublicationType")
+            if (value := cls._text(node))
+        )
         doi = None
         for identifier in article.findall(".//ELocationID"):
             if identifier.attrib.get("EIdType", "").lower() == "doi":
@@ -103,7 +110,10 @@ class PubMedClient:
                 if identifier.attrib.get("IdType", "").lower() == "doi":
                     doi = cls._text(identifier)
                     break
-        return PubMedArticle(pmid, title, abstract, tuple(authors), journal, publication_date, doi)
+        return PubMedArticle(
+            pmid, title, abstract, tuple(authors), journal, publication_date, doi,
+            publication_types=publication_types,
+        )
 
     def search(self, query: str, *, retmax: int = 20, sort: str = "date") -> list[PubMedArticle]:
         """Search PubMed and return unique records in the order returned by NCBI."""

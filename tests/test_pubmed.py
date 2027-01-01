@@ -8,7 +8,7 @@ from src.sources.pubmed import PubMedClient
 
 
 SEARCH_XML = """<eSearchResult><IdList><Id>123</Id><Id>123</Id><Id>456</Id></IdList></eSearchResult>"""
-ARTICLE_XML = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID><Article><ArticleTitle>Medical AI in oncology</ArticleTitle><Abstract><AbstractText Label="BACKGROUND">A synthetic abstract.</AbstractText></Abstract><AuthorList><Author><ForeName>Jane</ForeName><LastName>Doe</LastName></Author></AuthorList><Journal><Title>Journal of Tests</Title><JournalIssue><PubDate><Year>2025</Year><Month>Jan</Month></PubDate></JournalIssue></Journal><ELocationID EIdType="doi">10.1000/example</ELocationID></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"""
+ARTICLE_XML = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID><Article><ArticleTitle>Medical AI in oncology</ArticleTitle><PublicationTypeList><PublicationType>Journal Article</PublicationType><PublicationType>Randomized Controlled Trial</PublicationType></PublicationTypeList><Abstract><AbstractText Label="BACKGROUND">A synthetic abstract.</AbstractText></Abstract><AuthorList><Author><ForeName>Jane</ForeName><LastName>Doe</LastName></Author></AuthorList><Journal><Title>Journal of Tests</Title><JournalIssue><PubDate><Year>2025</Year><Month>Jan</Month></PubDate></JournalIssue></Journal><ELocationID EIdType="doi">10.1000/example</ELocationID></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"""
 
 
 def test_search_parses_metadata_and_deduplicates_ids(monkeypatch) -> None:
@@ -29,6 +29,7 @@ def test_search_parses_metadata_and_deduplicates_ids(monkeypatch) -> None:
     assert records[0].abstract == "A synthetic abstract."
     assert records[0].authors == ("Jane Doe",)
     assert records[0].doi == "10.1000/example"
+    assert records[0].publication_types == ("Journal Article", "Randomized Controlled Trial")
     assert records[0].publication_date == "2025-Jan"
     assert calls[1][1]["id"] == "123,456"
 
