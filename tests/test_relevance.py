@@ -55,8 +55,10 @@ def test_relevance_split_keeps_document_and_identical_text_groups_together() -> 
 
 
 def test_relevance_split_requires_human_review_and_three_groups() -> None:
+    unreviewed = _example("doc-1", "relevant", "text")
+    unreviewed.pop("annotation_method")
     with pytest.raises(ValueError, match="human_review"):
-        split_relevance_records([_example("doc-1", "relevant", "text")])
+        split_relevance_records([unreviewed])
     with pytest.raises(ValueError, match="three independent"):
         split_relevance_records([
             _example("doc-1", "relevant", "one"),
