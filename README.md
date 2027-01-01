@@ -469,3 +469,14 @@ python scripts/train_relevance_model.py outputs/watch-feedback-split.jsonl --out
 
 Le modèle est entraîné uniquement sur les labels humains et évalué sur un test
 séparé. Voir [la documentation du classifieur](docs/RELEVANCE_MODEL.md).
+
+
+Après entraînement, le dashboard charge automatiquement le modèle local s'il
+existe sous models/medical-relevance-naive-bayes.json. Pour exporter les
+prédictions indépendamment :
+
+```bash
+python scripts/predict_watch_relevance.py --database data/medical_watch.sqlite3 --model models/medical-relevance-naive-bayes.json --output outputs/watch-relevance-predictions.jsonl
+```
+
+Les scores sont expérimentaux et non calibrés ; les décisions humaines restent prioritaires.
