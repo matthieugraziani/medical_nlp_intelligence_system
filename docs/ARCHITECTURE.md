@@ -15,6 +15,8 @@ flowchart TD
     LINK --> STORE[(SQLite watch store)]
     STORE --> JSON[JSON change report]
     STORE --> UI
+    UI --> FEEDBACK[(SQLite human feedback)]
+    FEEDBACK --> EXPORT[Local relevance JSONL]
     JSON --> ART[GitHub Actions artifact]
     CORPUS[Reviewed annotation corpus] --> SPLIT[Leakage-aware split]
     SPLIT --> TOPIC[Naive Bayes topic model]
@@ -42,6 +44,7 @@ flowchart TD
 | `src/nlp/frasimed.py` | Provenance-preserving BRAT importer |
 | `dashboard.py` | Filtering, source health, record details, analytics charts and CSV export |
 | `src/reporting/watch_analytics.py` | Source-specific monthly trends and distribution summaries |
+| `src/nlp/feedback.py` | Local human relevance labels and provenance-preserving JSONL export |
 
 ## Data flow
 
@@ -49,6 +52,7 @@ flowchart TD
 2. Each item is normalized to a source ID, title, date, summary and URL.
 3. NLP and source-specific heuristics assign triage scores and explanations; scientific records receive a study-design label where evidence is explicit.
 4. Candidate cross-source links are created only when medical concept IDs and text terms overlap; they are descriptive links, not clinical relations.
+5. Human relevance labels are stored separately from source records and exported locally for future evaluation.
 4. SQLite compares the current record hash with the last stored version.
 5. The report lists new, updated and unchanged items and source errors.
 6. Dashboard and GitHub artifact expose the same report.

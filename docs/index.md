@@ -15,6 +15,7 @@ tableau de bord Streamlit.
 - Classifieur thématique Naive Bayes et pipeline NER spaCy expérimentaux.
 - Import BRAT FRASIMED sans perte des IDs ni des annotations sources.
 - Dashboard Streamlit avec indicateurs, tendances mensuelles par source et export CSV.
+- Interface de revue humaine de la pertinence et export JSONL local pour constituer un corpus d'évaluation.
 - Rapports JSON, notifications facultatives et déploiement Docker.
 
 ## Démarrage rapide
@@ -30,7 +31,7 @@ Ou avec Docker :
 docker compose up --build
 ```
 
-Voir [les indicateurs et tendances](ANALYTICS.md) pour l'interprétation des graphiques.
+Voir [les indicateurs et tendances](ANALYTICS.md) pour l'interprétation des graphiques et [le guide de revue humaine](FEEDBACK_ANNOTATION.md) pour annoter les notices.
 
 ## Limites importantes
 

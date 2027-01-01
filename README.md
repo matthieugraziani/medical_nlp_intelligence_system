@@ -440,3 +440,18 @@ Le tableau de bord présente les volumes par source, les priorités heuristiques
 les types d'étude identifiés et les tendances mensuelles séparées par source.
 Les dates PubMed, essais cliniques et flux réglementaires ne sont pas comparées
 comme s'il s'agissait du même type d'événement. Voir [la documentation analytique](docs/ANALYTICS.md).
+
+
+### Revue humaine et corpus de pertinence
+
+Le tableau de bord permet de marquer une notice comme pertinente, non pertinente
+ou à revoir, puis d'ajouter des thématiques confirmées. Les annotations restent
+dans la base SQLite locale. Pour exporter les exemples évalués :
+
+```bash
+python scripts/export_watch_feedback.py --database data/medical_watch.sqlite3 --output outputs/watch-feedback.jsonl
+```
+
+L'export exclut les notices encore « à évaluer » et n'inclut pas les notes libres.
+Il sert de base d'évaluation ou de futur entraînement après revue de la qualité
+et des splits ; il n'est pas directement un corpus NER.
