@@ -7,7 +7,8 @@ lexicon pipeline.
 ## Corpus requirements
 
 The training JSONL must use the existing annotation structure and explicit split
-metadata. Every record assigned to a split must have a stable `doc_id`. Keep all
+metadata. Generate leakage-aware assignments with
+`python scripts/split_corpus.py corpus.jsonl --output corpus-split.jsonl`. Every record assigned to a split must have a stable `doc_id`. Keep all
 passages from one source document in one split. The corpus validator rejects document
 or identical-text leakage across train, validation and test.
 
