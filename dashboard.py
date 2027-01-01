@@ -128,7 +128,7 @@ metric_columns[0].metric("Notices en base", analytics["total_records"])
 metric_columns[1].metric("Sources représentées", len(analytics["source_counts"]))
 metric_columns[2].metric("Notices avec documents associés", analytics["linked_records"])
 
-chart_columns = st.columns(2)
+chart_columns = st.columns(3)
 source_frame = pd.DataFrame.from_dict(
     analytics["source_counts"], orient="index", columns=["Notices"]
 )
@@ -141,6 +141,12 @@ priority_frame = pd.DataFrame.from_dict(
 if not priority_frame.empty:
     chart_columns[1].caption("Répartition des priorités heuristiques")
     chart_columns[1].bar_chart(priority_frame)
+design_frame = pd.DataFrame.from_dict(
+    analytics["study_design_counts"], orient="index", columns=["Notices"]
+)
+if not design_frame.empty:
+    chart_columns[2].caption("Types d'étude identifiés")
+    chart_columns[2].bar_chart(design_frame)
 
 trend_sources = list(analytics["monthly_by_source"])
 if trend_sources:
