@@ -3,3 +3,4 @@ fpdf>=1.7
 pandas>=2.0
 python-dotenv>=1.0
 schedule>=1.2
+defusedxml>=0.7.1
