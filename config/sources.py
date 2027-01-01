@@ -32,9 +32,9 @@ TECH_SOURCES: dict[str, list[dict]] = {
         },
     ],
     "ArXiv": [
-        {"theme": "Traitement image medicale (eess.IV)", "url": "https://arxiv.org/rss/eess.IV"},
-        {"theme": "Machine Learning medical (cs.LG)",    "url": "https://arxiv.org/rss/cs.LG"},
-        {"theme": "Computer Vision medical (cs.CV)",     "url": "https://arxiv.org/rss/cs.CV"},
+        {"theme": "Traitement image medicale (eess.IV)", "url": "https://rss.arxiv.org/rss/eess.IV"},
+        {"theme": "Machine Learning medical (cs.LG)",    "url": "https://rss.arxiv.org/rss/cs.LG"},
+        {"theme": "Computer Vision medical (cs.CV)",     "url": "https://rss.arxiv.org/rss/cs.CV"},
     ],
     "Google Scholar": [
         {"theme": "Radiologie IA - Scholar",  "url": ""},  # TODO : URL alerte RSS Scholar
@@ -89,15 +89,15 @@ REG_SOURCES: dict[str, list[dict]] = {
     "FDA": [
         {
             "theme": "News & Devices IA",
-            "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medical-devices/rss.xml",
+            "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
         },
         {
             "theme": "Safety Communications",
-            "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch-safety-alerts/rss.xml",
+            "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
         },
         {
             "theme": "Digital Health & IA Policy",
-            "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/fda-news-releases/rss.xml",
+            "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml",
         },
     ],
     "CE/MDR": [
@@ -113,11 +113,11 @@ REG_SOURCES: dict[str, list[dict]] = {
     "HAS": [
         {
             "theme": "Recommandations & Referentiels",
-            "url": "https://www.has-sante.fr/jcms/fc_1210288/fr/flux-rss?portletId=fc_1210288&cid=c_1210288",
+            "url": "https://www.has-sante.fr/feed/Rss2.jsp?id=p_3081452",
         },
         {
             "theme": "Avis Dispositifs medicaux",
-            "url": "https://www.has-sante.fr/jcms/fc_1248478/fr/flux-rss?portletId=fc_1248478&cid=c_1248478",
+            "url": "https://www.has-sante.fr/feed/Rss2.jsp?id=p_3081446",
         },
     ],
     "ANSM": [
@@ -125,15 +125,11 @@ REG_SOURCES: dict[str, list[dict]] = {
             "theme": "Decisions & Alertes",
             "url": "https://ansm.sante.fr/rss/actualites",
         },
-        {
-            "theme": "Rappels de produits",
-            "url": "https://ansm.sante.fr/rss/rappels-de-produits",
-        },
     ],
     "IMDRF": [
         {
             "theme": "Guidelines internationaux DM",
-            "url": "https://www.imdrf.org/rss.xml",
+            "url": "https://www.imdrf.org/documents.xml",
         },
     ],
 }
