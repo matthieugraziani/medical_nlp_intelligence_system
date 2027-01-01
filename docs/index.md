@@ -14,7 +14,7 @@ tableau de bord Streamlit.
 - Rapprochement documentaire candidat entre publications et essais partageant des concepts médicaux.
 - Classifieur thématique Naive Bayes et pipeline NER spaCy expérimentaux.
 - Import BRAT FRASIMED sans perte des IDs ni des annotations sources.
-- Dashboard Streamlit, export CSV, rapports JSON et déploiement Docker.
+- Dashboard Streamlit avec indicateurs, tendances mensuelles par source et export CSV.\n- Rapports JSON, notifications facultatives et déploiement Docker.
 
 ## Démarrage rapide
 
@@ -29,7 +29,7 @@ Ou avec Docker :
 docker compose up --build
 ```
 
-## Limites importantes
+Voir [les indicateurs et tendances](ANALYTICS.md) pour l'interprétation des graphiques.\n\n## Limites importantes
 
 Le système est un outil de tri et de veille, pas un dispositif médical. Les scores et liens documentaires
 sont heuristiques et les modèles ML expérimentaux. La qualité dépend de la
