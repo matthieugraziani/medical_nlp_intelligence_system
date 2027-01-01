@@ -71,13 +71,32 @@ def build_full_medical_feed(
     email: str | None = None,
 ) -> dict[str, Any]:
     """Collect PubMed, trials, ArXiv, regulatory RSS and public tenders."""
-    report = build_unified_feed(
-        query,
-        retmax=retmax,
-        page_size=page_size,
-        max_trials=max_trials,
-        email=email,
-    )
+    if not 1 <= rss_limit <= 1000:
+        raise ValueError("rss_limit must be between 1 and 1000")
+
+    try:
+        report = build_unified_feed(
+            query,
+            retmax=retmax,
+            page_size=page_size,
+            max_trials=max_trials,
+            email=email,
+        )
+    except Exception as exc:
+        report = {
+            "query": query,
+            "result_count": 0,
+            "source_counts": {},
+            "records": [],
+            "source_status": {
+                "PubMed": "error",
+                "ClinicalTrials.gov": "error",
+            },
+            "source_errors": {"API sources": f"{type(exc).__name__}: {exc}"},
+            "limitations": [
+                "Structured API collection failed; RSS sources are still attempted."
+            ],
+        }
     records = list(report["records"])
     seen = {
         (str(item.get("source", "")), str(item.get("source_id", "")))
@@ -182,6 +201,14 @@ def build_full_medical_feed(
         "Regulatory priority is a keyword heuristic and requires review against the original authority notice.",
         "Public procurement relevance is a lexical triage signal, not a legal or procurement assessment.",
     ]
+    if not any(
+        status in {"ok", "partial"} for status in source_status.values()
+    ):
+        details = "; ".join(
+            f"{source}: {message}" for source, message in source_errors.items()
+        )
+        raise RuntimeError(f"All configured medical watch sources failed: {details}")
+
     report["collection_scope"] = [
         "PubMed",
         "ClinicalTrials.gov",
