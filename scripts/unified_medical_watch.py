@@ -79,8 +79,25 @@ def build_unified_feed(
     if not query.strip():
         raise ValueError("Search query must not be empty")
 
-    articles = PubMedClient(email=email).search(query, retmax=retmax)
-    trials = ClinicalTrialsClient().search(query, page_size=page_size)
+    source_errors: dict[str, str] = {}
+    try:
+        articles = PubMedClient(email=email).search(query, retmax=retmax)
+    except Exception as exc:
+        articles = []
+        source_errors["PubMed"] = f"{type(exc).__name__}: {exc}"
+
+    try:
+        trials = ClinicalTrialsClient().search(query, page_size=page_size)
+    except Exception as exc:
+        trials = []
+        source_errors["ClinicalTrials.gov"] = f"{type(exc).__name__}: {exc}"
+
+    if len(source_errors) == 2:
+        details = "; ".join(
+            f"{source}: {message}" for source, message in source_errors.items()
+        )
+        raise RuntimeError(f"All medical watch sources failed: {details}")
+
     pipeline = MedicalNLP()
     records: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
@@ -156,6 +173,11 @@ def build_unified_feed(
             ),
         },
         "records": records,
+        "source_status": {
+            source: "error" if source in source_errors else "ok"
+            for source in ("PubMed", "ClinicalTrials.gov")
+        },
+        "source_errors": source_errors,
         "ranking_method": "Deterministic query-relevance heuristic (0-100), not a probability or evidence-quality score.",
         "limitations": [
             "Priority scores rank records against the submitted query using transparent lexical and NLP signals; they do not measure study quality or clinical evidence strength.",
