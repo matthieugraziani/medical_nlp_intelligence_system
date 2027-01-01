@@ -400,3 +400,15 @@ MARKETWATCH_FEEDS='[{"name":"Example MedTech","url":"https://example.org/feed.xm
 ```
 
 Remplacez cet exemple par des flux officiels réellement vérifiés. Sans flux configuré, MarketWatch indique `not_configured` et n'invente aucune entreprise, levée de fonds ou actualité. Pour la collecte planifiée GitHub Actions, ajoutez le même JSON dans la variable de dépôt `MARKETWATCH_FEEDS` (Settings → Secrets and variables → Actions → Variables). Docker Compose transmet automatiquement cette variable depuis le fichier `.env` local.
+
+
+### Import FRASIMED sans perte d'annotations
+
+Le dépôt inclut un importeur BRAT non destructif pour l'archive FRASIMED. Il conserve les IDs, labels, offsets, notes, relations et identifiants source. Seules les correspondances exactes marquées `reviewed` peuvent alimenter l'ontologie du projet ; le mapping reste vide par défaut.
+
+```bash
+python scripts/audit_frasimed_archive.py /path/to/FRASIMED.zip
+python scripts/import_frasimed.py /path/to/FRASIMED.zip --output outputs/frasimed-import.jsonl
+```
+
+L'archive, les textes importés et les données cliniques générées ne sont pas versionnés. Voir [le guide d'import FRASIMED](docs/FRASIMED_IMPORT.md).
