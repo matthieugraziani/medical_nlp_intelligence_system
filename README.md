@@ -3,10 +3,11 @@
 Prototype de veille automatisée sur la littérature scientifique, les essais cliniques,
 les marchés publics et les informations réglementaires liées à l'IA médicale.
 
-> **Périmètre actuel :** collecte RSS/API, nettoyage et résumé de texte, scoring heuristique,
-> génération de rapports et première brique NLP déterministe (extraction par lexique et
-> classification thématique explicable). Il ne s'agit pas encore d'un modèle NER entraîné,
-> d'une classification ML validée, d'une extraction de relations ou d'un outil de diagnostic.
+> **Périmètre actuel :** collecte multi-source RSS/API, veille incrémentale SQLite, classement
+> heuristique explicable, tableau de bord Streamlit, génération de rapports, NLP lexical et
+> premières briques ML expérimentales (Naive Bayes multi-label et NER spaCy entraînable).
+> Ces modèles ne sont pas validés cliniquement ; aucune extraction de relations ou décision
+> diagnostique n'est revendiquée.
 > Les résultats sont exploratoires et ne doivent jamais guider seuls une décision clinique,
 > réglementaire ou de sécurité.
 
@@ -78,15 +79,22 @@ veille_ia_medicale/
 
 ## Installation
 
+Installation recommandée en mode éditable avec les extras :
+
 ```bash
-pip install -r requirements.txt
-# Optional integrations (local GPT4All and Slack):
-pip install -r requirements-optional.txt
-# Development tools and tests:
-pip install -r requirements-dev.txt
+python -m venv .venv
+# Windows : .venv\\Scripts\\activate
+# Linux/macOS : source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[dev,dashboard]"
+# Optionnel : entraînement NER spaCy
+pip install -e ".[ml]"
+# Optionnel : intégrations GPT4All et Slack
+pip install -e ".[notifications]"
 cp .env.example .env
-# Éditer .env avec vos identifiants
 ```
+
+Les fichiers `requirements*.txt` restent disponibles pour les installations sans extras.
 
 ## Usage
 
@@ -94,9 +102,11 @@ cp .env.example .env
 # Lancement immédiat
 python main.py --now
 
-# Tableau de bord interactif de la veille PubMed / ClinicalTrials.gov
-pip install -r requirements-dashboard.txt
+# Tableau de bord interactif multi-source
 streamlit run dashboard.py
+
+# Ou via Docker
+docker compose up --build
 
 # Mode scheduler (selon SCHEDULE_DAY / SCHEDULE_TIME dans .env)
 python main.py
@@ -394,3 +404,23 @@ Le script regroupe les passages par `doc_id` et maintient aussi les textes stric
 ### Veille élargie aux flux RSS
 
 La collecte incrémentale combine maintenant les API PubMed et ClinicalTrials.gov avec les flux ArXiv, les flux réglementaires FDA / CE-MDR / HAS / ANSM / IMDRF et le flux BOAMP. Le rapport expose un statut par source ; une panne isolée ne bloque pas les autres sources. MarketWatch reste explicitement non configuré tant qu'une source concurrentielle vérifiable n'est pas définie. Les signaux réglementaires et marchés publics sont des heuristiques de tri, pas des évaluations juridiques.
+
+
+## Déploiement Docker
+
+Le tableau de bord est fourni avec un `Dockerfile` et un `docker-compose.yml` :
+
+```bash
+docker compose up --build
+```
+
+Ouvrez ensuite http://localhost:8501. Les répertoires `data/` et `outputs/` sont montés en volumes pour conserver la base SQLite et les rapports entre les redémarrages. Le fichier `.env` n'est pas copié dans l'image.
+
+## Commandes installées
+
+Après `pip install -e ".[dev,dashboard]"` :
+
+- `medical-watch` : lancer une collecte incrémentale multi-source.
+- `medical-nlp-split-corpus` : créer les splits sans fuite par document.
+- `medical-nlp-train-topic` : entraîner le classifieur thématique.
+- `medical-nlp-train-ner` : entraîner le modèle NER spaCy (extra `ml` requis).
