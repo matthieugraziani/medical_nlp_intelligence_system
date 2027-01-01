@@ -316,14 +316,14 @@ son identifiant (PMID ou NCT ID), trie les entrées par date et applique le pipe
 aux titres et aux résumés disponibles.
 
 ```bash
-python scripts/unified_medical_watch.py 'glioblastoma AND MRI' --retmax 20 --page-size 20 --output medical-watch.json
+python scripts/unified_medical_watch.py 'glioblastoma AND MRI' --retmax 20 --page-size 20 --max-trials 100 --output medical-watch.json
 ```
 
 Chaque entrée conserve sa source, son identifiant, son URL de référence, sa date et ses
 métadonnées propres. Attention : la date PubMed correspond à la publication, tandis que
 la date ClinicalTrials.gov utilisée ici correspond au début de l'étude ; leur ordre
 chronologique est donc indicatif et ne signifie pas que les événements sont comparables.
-Le flux n'effectue pas de rapprochement sémantique entre publications et essais. Les
+Le connecteur ClinicalTrials.gov suit les jetons de pagination lorsque `--max-trials` est défini ; `--page-size` contrôle la taille de chaque page API. Le flux n'effectue pas de rapprochement sémantique entre publications et essais. Les
 résultats NLP sont lexicaux, heuristiques et soumis à une revue humaine. Les tests utilisent
 des données synthétiques sans appels réseau.
 

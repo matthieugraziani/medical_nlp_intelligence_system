@@ -35,7 +35,7 @@ class FakePubMedClient:
 
 
 class FakeClinicalTrialsClient:
-    def search(self, query, *, page_size):
+    def search(self, query, *, page_size, max_results=None):
         assert query == "glioblastoma"
         assert page_size == 5
         return [
