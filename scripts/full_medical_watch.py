@@ -214,6 +214,9 @@ def build_full_medical_feed(
         else:
             source_status["MarketWatch"] = "error"
 
+    for item in records:
+        item.update(query_match_details(item, query))
+
     records = link_related_records(records)
     records.sort(
         key=lambda item: (
