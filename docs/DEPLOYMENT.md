@@ -26,11 +26,12 @@ docker compose down
 
 Le tableau de bord est accessible sur le port 8501. Les répertoires `data/` et
 `outputs/` sont montés depuis l'hôte. La base SQLite persiste donc au redémarrage
-du conteneur. Le fichier `.env` et les secrets ne sont pas intégrés à l'image.
+du conteneur. Le fichier `.env` et les secrets ne sont pas intégrés à l'image ; Compose transmet uniquement les variables explicitement déclarées dans le service.
 
 ## Configuration
 
 - `MEDICAL_WATCH_DATABASE` : chemin de la base SQLite.
+- `MARKETWATCH_FEEDS` : tableau JSON de flux RSS HTTPS concurrents, transmis depuis le fichier `.env` par Docker Compose.
 - Les paramètres SMTP et Slack sont optionnels et ne sont pas nécessaires au
   tableau de bord.
 - Les connecteurs publics utilisent des requêtes HTTP sortantes ; un accès réseau
@@ -45,4 +46,6 @@ python -m compileall -q main.py dashboard.py config scripts src tests
 ```
 
 La CI construit et teste le package Python. Le workflow Docker vérifie la
-construction de l'image sans la publier dans un registre.
+construction de l'image sans la publier dans un registre. Pour activer MarketWatch dans
+la veille GitHub Actions, créez une variable de dépôt `MARKETWATCH_FEEDS` dans
+Settings → Secrets and variables → Actions → Variables, avec le tableau JSON des flux HTTPS.
