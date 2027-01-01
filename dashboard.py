@@ -121,7 +121,7 @@ if not records:
     st.stop()
 
 search_text = st.text_input("Rechercher dans les notices")
-filter_columns = st.columns(3)
+filter_columns = st.columns(4)
 sources = sorted({str(item.get("source", "")) for item in records})
 selected_source = filter_columns[0].selectbox("Source", ["Toutes"] + sources)
 min_score = filter_columns[1].slider("Score de priorité minimum", 0, 100, 0)
@@ -134,12 +134,16 @@ all_topics = sorted(
     }
 )
 selected_topics = filter_columns[2].multiselect("Thématiques", all_topics)
+all_designs = sorted({str(item.get("study_design_label")) for item in records if item.get("study_design_label")})
+selected_design = filter_columns[3].selectbox("Type d’étude", ["Tous"] + all_designs)
 
 filtered = []
 for record in records:
     if selected_source != "Toutes" and record.get("source") != selected_source:
         continue
     if int(record.get("priority_score", 0)) < min_score:
+        continue
+    if selected_design != "Tous" and record.get("study_design_label") != selected_design:
         continue
     record_topics = {
         str(topic.get("topic"))
@@ -166,6 +170,7 @@ rows = [
         "Identifiant": item.get("source_id", ""),
         "Titre": item.get("title", ""),
         "Date source": item.get("date", ""),
+        "Type d’étude": item.get("study_design_label", ""),
         "Priorité": item.get("priority_label", ""),
         "Score": item.get("priority_score", 0),
         "Première détection": item.get("first_seen", ""),
