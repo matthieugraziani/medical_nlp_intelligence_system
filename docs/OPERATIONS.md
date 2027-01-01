@@ -63,3 +63,22 @@ Variables locales ou secrets GitHub Actions :
 Les erreurs de notification sont consignées dans le JSON du run et ne font pas
 échouer la collecte. Ne placez jamais ces valeurs dans Git ; utilisez des secrets
 GitHub Actions ou un fichier `.env` local non versionné.
+
+
+## Revue humaine des notices
+
+Dans le détail d'une notice du dashboard, choisissez « Pertinent », « Non
+pertinent » ou « À évaluer » et confirmez éventuellement les thématiques
+détectées. Les annotations sont enregistrées localement dans la base SQLite.
+
+Exporter uniquement les évaluations définitives :
+
+```bash
+python scripts/export_watch_feedback.py \
+  --database data/medical_watch.sqlite3 \
+  --output outputs/watch-feedback.jsonl
+```
+
+Le fichier exporté conserve les identifiants et URL des sources, le titre,
+le texte bibliographique public, le label humain et les thèmes confirmés.
+Les notes libres sont volontairement exclues. Voir [le protocole de revue](FEEDBACK_ANNOTATION.md).
