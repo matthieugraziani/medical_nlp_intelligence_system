@@ -1,0 +1,13 @@
+services:
+  medical-watch-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      MEDICAL_WATCH_DATABASE: /app/data/medical_watch.sqlite3
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    restart: unless-stopped
