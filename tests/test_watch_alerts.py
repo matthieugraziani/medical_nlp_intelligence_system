@@ -94,3 +94,20 @@ def test_slack_webhook_rejects_non_slack_hosts() -> None:
 
     with pytest.raises(ValueError, match="hooks.slack.com"):
         _send_slack_webhook("https://example.org/services/fake", "test")
+
+
+
+def test_notification_transport_failure_is_reported_without_raising(monkeypatch) -> None:
+    monkeypatch.setenv(
+        "WATCH_SLACK_WEBHOOK_URL",
+        "https://hooks.slack.com/services/T000/B000/example",
+    )
+    monkeypatch.delenv("WATCH_SMTP_HOST", raising=False)
+
+    def fail_send(url, message):
+        raise TimeoutError("network unavailable")
+
+    monkeypatch.setattr("src.notifications.watch_alerts._send_slack_webhook", fail_send)
+    result = send_watch_notifications(_report())
+    assert result["slack"] == {"status": "error", "error": "TimeoutError"}
+    assert result["email"]["status"] == "not_configured"
