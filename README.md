@@ -326,3 +326,8 @@ chronologique est donc indicatif et ne signifie pas que les événements sont co
 Le flux n'effectue pas de rapprochement sémantique entre publications et essais. Les
 résultats NLP sont lexicaux, heuristiques et soumis à une revue humaine. Les tests utilisent
 des données synthétiques sans appels réseau.
+
+
+### Classement explicable des nouveautés
+
+Le flux unifié attribue à chaque notice un score de priorité de 0 à 100, un libellé et des raisons de classement. Le score combine la couverture des termes de la requête, leur présence dans le titre, les concepts et thèmes détectés par le lexique NLP, ainsi que la disponibilité d'un résumé. Il sert uniquement à trier les notices par rapport à la requête : ce n'est ni une probabilité, ni une mesure de qualité scientifique ou de niveau de preuve. Voir [la méthode et ses limites](docs/WATCH_SCORING.md).

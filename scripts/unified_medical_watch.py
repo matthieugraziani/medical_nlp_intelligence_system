@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from src.core.watch_scoring import score_watch_record
 from src.nlp import MedicalNLP
 from src.sources import ClinicalTrialsClient, PubMedClient
 
@@ -138,8 +139,11 @@ def build_unified_feed(
             }
         )
 
+    for record in records:
+        record.update(score_watch_record(record, query))
+
     records.sort(
-        key=lambda item: (_date_key(item["date"]), item["source"], item["source_id"]),
+        key=lambda item: (item["priority_score"], _date_key(item["date"]), item["source"], item["source_id"]),
         reverse=True,
     )
     return {
@@ -152,7 +156,9 @@ def build_unified_feed(
             ),
         },
         "records": records,
+        "ranking_method": "Deterministic query-relevance heuristic (0-100), not a probability or evidence-quality score.",
         "limitations": [
+            "Priority scores rank records against the submitted query using transparent lexical and NLP signals; they do not measure study quality or clinical evidence strength.",
             "The two sources use different date meanings: publication date for PubMed "
             "and study start date for ClinicalTrials.gov.",
             "Only public bibliographic abstracts and study registry metadata are used; "
