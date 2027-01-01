@@ -16,7 +16,12 @@ on:
         default: "100"
         type: string
       page_size:
-        description: "Maximum ClinicalTrials.gov records"
+        description: "ClinicalTrials.gov API page size"
+        required: true
+        default: "100"
+        type: string
+      max_trials:
+        description: "Maximum total ClinicalTrials.gov records"
         required: true
         default: "100"
         type: string
@@ -37,6 +42,7 @@ jobs:
       WATCH_QUERY: ${{ github.event.inputs.query || vars.MEDICAL_WATCH_QUERY || 'glioblastoma AND MRI' }}
       WATCH_RETMAX: ${{ github.event.inputs.retmax || '100' }}
       WATCH_PAGE_SIZE: ${{ github.event.inputs.page_size || '100' }}
+      WATCH_MAX_TRIALS: ${{ github.event.inputs.max_trials || '100' }}
       NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
     steps:
       - name: Checkout
@@ -61,6 +67,7 @@ jobs:
             --database data/medical_watch.sqlite3 \
             --retmax "$WATCH_RETMAX" \
             --page-size "$WATCH_PAGE_SIZE" \
+            --max-trials "$WATCH_MAX_TRIALS" \
             --output outputs/medical-watch-changes.json \
             ${NCBI_EMAIL:+--email "$NCBI_EMAIL"}
 
@@ -68,6 +75,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: medical-watch-report-${{ github.run_number }}
-          path: outputs/medical-watch-changes.json
+          path: |
+            outputs/medical-watch-changes.json
+            data/medical_watch.sqlite3
           if-no-files-found: error
           retention-days: 30
