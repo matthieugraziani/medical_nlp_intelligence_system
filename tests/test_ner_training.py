@@ -14,8 +14,8 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
         {
             "text": "Glioblastoma MRI",
             "entities": [
-                {"concept_id": "glioblastoma", "start": 0, "end": 13},
-                {"concept_id": "magnetic_resonance_imaging", "start": 14, "end": 17},
+                {"concept_id": "glioblastoma", "start": 0, "end": 12},
+                {"concept_id": "magnetic_resonance_imaging", "start": 13, "end": 16},
             ],
             "topics": ["oncology", "medical_imaging"],
             "doc_id": "train-1",
@@ -23,7 +23,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
         },
         {
             "text": "Glioblastoma tumor",
-            "entities": [{"concept_id": "glioblastoma", "start": 0, "end": 13}],
+            "entities": [{"concept_id": "glioblastoma", "start": 0, "end": 12}],
             "topics": ["oncology"],
             "doc_id": "train-2",
             "split": "train",
@@ -46,7 +46,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
         },
         {
             "text": "Glioblastoma",
-            "entities": [{"concept_id": "glioblastoma", "start": 0, "end": 13}],
+            "entities": [{"concept_id": "glioblastoma", "start": 0, "end": 12}],
             "topics": ["oncology"],
             "doc_id": "test-1",
             "split": "test",
