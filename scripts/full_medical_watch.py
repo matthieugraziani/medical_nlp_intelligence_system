@@ -71,6 +71,14 @@ def build_full_medical_feed(
     email: str | None = None,
 ) -> dict[str, Any]:
     """Collect PubMed, trials, ArXiv, regulatory RSS and public tenders."""
+    if not query.strip():
+        raise ValueError("Medical watch query cannot be empty")
+    if not 1 <= retmax <= 10000:
+        raise ValueError("retmax must be between 1 and 10000")
+    if not 1 <= page_size <= 1000:
+        raise ValueError("page_size must be between 1 and 1000")
+    if max_trials is not None and not 1 <= max_trials <= 10000:
+        raise ValueError("max_trials must be between 1 and 10000")
     if not 1 <= rss_limit <= 1000:
         raise ValueError("rss_limit must be between 1 and 1000")
 
@@ -82,7 +90,7 @@ def build_full_medical_feed(
             max_trials=max_trials,
             email=email,
         )
-    except Exception as exc:
+    except RuntimeError as exc:
         report = {
             "query": query,
             "result_count": 0,
