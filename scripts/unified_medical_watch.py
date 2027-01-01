@@ -32,11 +32,14 @@ def _date_key(value: str) -> date:
         return date.fromisoformat(value[:10])
     except ValueError:
         pass
-    match = re.fullmatch(r"(\d{4})(?:[- ]([A-Za-z]+))?", value.strip())
+    match = re.fullmatch(r"(\d{4})(?:[- ](\d{1,2}|[A-Za-z]+))?", value.strip())
     if not match:
         return date.min
     year = int(match.group(1))
-    month = _MONTHS.get((match.group(2) or "").lower(), 1)
+    month_value = (match.group(2) or "1").lower()
+    month = int(month_value) if month_value.isdigit() else _MONTHS.get(month_value, 1)
+    if not 1 <= month <= 12:
+        return date.min
     return date(year, month, 1)
 
 
