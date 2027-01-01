@@ -57,3 +57,13 @@ Only then should a source-specific parser produce an intermediate representation
 
 - Zaghir et al. (2024), *FRASIMED: A Clinical French Annotated Resource Produced through Crosslingual BERT-Based Annotation Projection*, LREC-COLING 2024.
 - Zenodo record: https://doi.org/10.5281/zenodo.8355629
+
+
+## BRAT importer
+
+The upstream FRASIMED preparation repository documents paired `.txt` and
+`.ann` inputs in BRAT standoff format. The project now provides
+`scripts/import_frasimed.py`, which reads those members directly from the ZIP,
+preserves every annotation ID and raw record, and applies only exact mappings
+explicitly marked as reviewed. It does not extract the archive or commit the
+resulting clinical text. See [the importer guide](../FRASIMED_IMPORT.md).
