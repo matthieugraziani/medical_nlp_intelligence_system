@@ -399,4 +399,4 @@ La veille concurrentielle accepte uniquement des flux RSS/Atom HTTPS expliciteme
 MARKETWATCH_FEEDS='[{"name":"Example MedTech","url":"https://example.org/feed.xml","theme":"Medical imaging"}]'
 ```
 
-Remplacez cet exemple par des flux officiels réellement vérifiés. Sans flux configuré, MarketWatch indique `not_configured` et n'invente aucune entreprise, levée de fonds ou actualité.
+Remplacez cet exemple par des flux officiels réellement vérifiés. Sans flux configuré, MarketWatch indique `not_configured` et n'invente aucune entreprise, levée de fonds ou actualité. Pour la collecte planifiée GitHub Actions, ajoutez le même JSON dans la variable de dépôt `MARKETWATCH_FEEDS` (Settings → Secrets and variables → Actions → Variables). Docker Compose transmet automatiquement cette variable depuis le fichier `.env` local.

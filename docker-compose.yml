@@ -7,6 +7,7 @@ services:
       - "8501:8501"
     environment:
       MEDICAL_WATCH_DATABASE: /app/data/medical_watch.sqlite3
+      MARKETWATCH_FEEDS: "${MARKETWATCH_FEEDS:-[]}"
     volumes:
       - ./data:/app/data
       - ./outputs:/app/outputs
