@@ -61,7 +61,7 @@ jobs:
           python-version: "3.11"
 
       - name: Restore SQLite watch database
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/medical_watch.sqlite3
           key: medical-watch-${{ runner.os }}-${{ github.run_id }}
