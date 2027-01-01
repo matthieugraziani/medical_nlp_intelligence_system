@@ -18,3 +18,12 @@ The repository runs:
 This exception is not a claim that the dependency is vulnerability-free. Recheck
 the advisory and package index before each release. Do not add code that uses
 ImageMath on untrusted images while this exception remains active.
+
+
+## Notification secrets
+
+Les webhooks Slack et les identifiants SMTP doivent être stockés uniquement dans
+GitHub Actions Secrets ou dans un fichier `.env` local ignoré par Git. Le
+connecteur Slack n'accepte que le domaine officiel `hooks.slack.com` en HTTPS.
+Les notifications transmettent uniquement des titres, sources et URL publiques ;
+elles n'envoient pas de texte clinique ni de résumés complets.
