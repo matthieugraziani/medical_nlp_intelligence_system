@@ -17,7 +17,8 @@ non-empty `train` and `test` splits. Create group-safe assignments with
 The validator rejects document and identical-text leakage across splits.
 
 Only labels present in the training split are learned. The test split is held out
-until final evaluation. Do not use the six-row synthetic demo corpus as a training
+until final evaluation. All train/test records must be marked `review_status:
+"adjudicated"` after manual review; the trainer rejects unreviewed records. Do not use the six-row synthetic demo corpus as a training
 or performance dataset.
 
 ## Train
