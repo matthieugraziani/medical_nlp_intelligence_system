@@ -82,3 +82,50 @@ def test_unified_feed_rejects_empty_query() -> None:
 
     with pytest.raises(ValueError, match="must not be empty"):
         build_unified_feed("  ")
+
+
+def test_unified_feed_keeps_available_source_when_other_source_fails(monkeypatch) -> None:
+    class FailingPubMedClient:
+        def __init__(self, *, email=None):
+            pass
+
+        def search(self, query, *, retmax):
+            raise TimeoutError("PubMed temporarily unavailable")
+
+    monkeypatch.setattr(
+        "scripts.unified_medical_watch.PubMedClient", FailingPubMedClient
+    )
+    monkeypatch.setattr(
+        "scripts.unified_medical_watch.ClinicalTrialsClient",
+        FakeClinicalTrialsClient,
+    )
+
+    report = build_unified_feed("glioblastoma", retmax=4, page_size=5)
+
+    assert report["result_count"] == 1
+    assert report["source_status"] == {
+        "PubMed": "error",
+        "ClinicalTrials.gov": "ok",
+    }
+    assert "TimeoutError" in report["source_errors"]["PubMed"]
+
+
+def test_unified_feed_fails_when_all_sources_are_unavailable(monkeypatch) -> None:
+    import pytest
+
+    class FailingClient:
+        def __init__(self, **kwargs):
+            pass
+
+        def search(self, *args, **kwargs):
+            raise TimeoutError("source unavailable")
+
+    monkeypatch.setattr(
+        "scripts.unified_medical_watch.PubMedClient", FailingClient
+    )
+    monkeypatch.setattr(
+        "scripts.unified_medical_watch.ClinicalTrialsClient", FailingClient
+    )
+
+    with pytest.raises(RuntimeError, match="All medical watch sources failed"):
+        build_unified_feed("glioblastoma")
