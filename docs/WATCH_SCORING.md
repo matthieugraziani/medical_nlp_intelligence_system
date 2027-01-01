@@ -29,3 +29,17 @@ utilisation opérationnelle à fort enjeu.
 Les raisons du score sont conservées dans chaque enregistrement JSON sous
 `priority_reasons`. Les champs `priority_score` et `priority_label` permettent
 un tri et un filtrage dans les futurs tableaux de bord.
+
+
+## Type d'étude détecté
+
+Les publications PubMed et les prépublications scientifiques reçoivent également une
+catégorie descriptive de type d'étude (par exemple méta-analyse, revue systématique,
+essai randomisé, cohorte, étude diagnostique ou prépublication). PubMed fournit ses
+types de publication structurés lorsqu'ils sont disponibles ; des règles lexicales
+explicables complètent ces métadonnées. Les notices ClinicalTrials.gov sont identifiées
+comme enregistrements de registre.
+
+Cette catégorie n'est **pas** un niveau de preuve, une note de qualité méthodologique,
+une évaluation du risque de biais ni une recommandation clinique. En cas d'information
+insuffisante, le système retourne « Type non déterminé » au lieu de deviner.
