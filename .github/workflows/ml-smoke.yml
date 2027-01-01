@@ -1,0 +1,41 @@
+name: Optional ML smoke tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/nlp/ner_training.py"
+      - "scripts/train_ner_model.py"
+      - "tests/test_ner_training.py"
+      - "requirements-ml.txt"
+      - ".github/workflows/ml-smoke.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/nlp/ner_training.py"
+      - "scripts/train_ner_model.py"
+      - "tests/test_ner_training.py"
+      - "requirements-ml.txt"
+      - ".github/workflows/ml-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ner-smoke:
+    name: spaCy NER training smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-ml.txt
+      - name: Install ML dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements-ml.txt pytest
+      - name: Run NER training smoke test
+        run: pytest tests/test_ner_training.py -q

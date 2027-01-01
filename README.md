@@ -365,3 +365,15 @@ python scripts/train_topic_model.py path/to/annotated-corpus.jsonl --output mode
 ```
 
 Le corpus synthétique fourni n'a pas de splits et n'est pas un jeu d'entraînement valable. Les scores du modèle ne sont pas des probabilités calibrées et ne constituent pas une validation clinique. Voir [la documentation du classifieur](docs/NLP_TOPIC_MODEL.md). Le schéma d'annotation a également été réaligné sur les concepts et thèmes présents dans le lexique.
+
+
+### Extraction d'entités entraînable (NER)
+
+Une pipeline NER spaCy expérimentale est disponible en option. Elle apprend les identifiants de concepts à partir des offsets caractère du corpus annoté et exige des splits explicites `train` / `test`, avec `doc_id` stable par document :
+
+```bash
+pip install -r requirements-ml.txt
+python scripts/train_ner_model.py path/to/annotated-corpus.jsonl --output models/medical-ner --epochs 20
+```
+
+Le corpus de démonstration n'est pas un jeu d'entraînement valable. Le modèle est un point de départ technique, non un modèle médical validé. Voir [la documentation NER](docs/NLP_NER_TRAINING.md).
