@@ -274,3 +274,14 @@ for article in articles:
 ```
 
 Le connecteur déduplique les PMID, valide les paramètres et ne télécharge pas les textes intégraux. Les notices et résumés récupérés sont des contenus externes : conservez leur provenance et leurs conditions d'utilisation. Le pipeline NLP peut ensuite analyser `article.title + "\\n" + article.abstract`, mais ses résultats restent exploratoires et nécessitent une revue humaine. Les tests utilisent uniquement des réponses XML synthétiques et n'appellent pas le réseau.
+
+
+### Analyser les publications PubMed avec le NLP
+
+Le script suivant combine la recherche PubMed avec le pipeline NLP déterministe du projet. Il enrichit chaque notice avec les mentions médicales et les indices thématiques trouvés dans le titre et le résumé :
+
+```bash
+python scripts/analyze_pubmed.py 'glioblastoma AND MRI' --retmax 20 --output pubmed-analysis.json
+```
+
+L'option `--email` permet de transmettre une adresse de contact à NCBI. Le rapport conserve les identifiants PubMed et DOI pour la traçabilité. Les scores thématiques restent heuristiques ; les résultats doivent être relus et ne constituent pas une analyse clinique validée. Les tests de cette intégration sont hors ligne et utilisent des notices synthétiques.
