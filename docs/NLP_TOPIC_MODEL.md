@@ -13,7 +13,9 @@ passages from one source document in one split. The corpus validator rejects doc
 or identical-text leakage across train, validation and test.
 
 At minimum, provide non-empty `train` and `test` splits. The model is fitted only
-on `train`; final metrics are calculated only on `test`. The current synthetic
+on `train`; final metrics are calculated only on `test`. All records in both
+splits must have `review_status: "adjudicated"`; unreviewed projected or synthetic
+annotations are rejected. The current synthetic
 demonstration corpus has no split metadata and must not be used to claim model
 performance.
 
