@@ -233,3 +233,15 @@ correspondances approximatives. Aucun label FRASIMED n'est encore converti autom
 le format réel de l'archive et ses offsets doivent d'abord être inspectés.
 
 Voir [le protocole d'audit FRASIMED](docs/annotation/frasimed-integration-audit.md).
+
+
+### Cas de test oncologique synthétique
+
+Le fichier `data/annotations/demo_oncology_case.jsonl` contient trois exemples synthétiques construits à partir de catégories médicales observées dans un cas clinique utilisé pour le prototypage. Le texte clinique source n'est pas recopié dans le dépôt et aucune donnée patient n'est incluse. Ce fixture vérifie l'extraction de concepts rénaux, de médicaments et d'imagerie, ainsi que les thèmes associés.
+
+```bash
+pytest tests/test_nlp_oncology_case.py -v
+python scripts/evaluate_nlp.py data/annotations/demo_oncology_case.jsonl
+```
+
+Ce test fonctionnel ne constitue ni une validation clinique, ni une mesure de performance généralisable : le lexique et les annotations sont limités à trois exemples synthétiques.
