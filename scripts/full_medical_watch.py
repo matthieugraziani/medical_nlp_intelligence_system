@@ -7,6 +7,7 @@ from typing import Any
 from config.sources import REG_SOURCES, TECH_SOURCES
 from scripts.unified_medical_watch import _date_key, build_unified_feed
 from src.core.scoring import reg_priority, tech_priority
+from src.core.record_linking import link_related_records
 from src.core.watch_scoring import score_watch_record
 from src.nlp import MedicalNLP
 from src.nlp.study_design import classify_study_design
@@ -212,6 +213,7 @@ def build_full_medical_feed(
         else:
             source_status["MarketWatch"] = "error"
 
+    records = link_related_records(records)
     records.sort(
         key=lambda item: (
             int(item.get("priority_score", 0)),

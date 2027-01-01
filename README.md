@@ -6,8 +6,8 @@ les marchés publics et les informations réglementaires liées à l'IA médical
 > **Périmètre actuel :** collecte multi-source RSS/API, veille incrémentale SQLite, classement
 > heuristique explicable, tableau de bord Streamlit, génération de rapports, NLP lexical et
 > premières briques ML expérimentales (Naive Bayes multi-label et NER spaCy entraînable).
-> Ces modèles ne sont pas validés cliniquement ; aucune extraction de relations ou décision
-> diagnostique n'est revendiquée.
+> Ces modèles ne sont pas validés cliniquement ; aucune relation clinique, causale ou thérapeutique n'est inférée. Les liens
+> documentaires entre sources sont des rapprochements lexicaux candidats, à vérifier.
 > Les résultats sont exploratoires et ne doivent jamais guider seuls une décision clinique,
 > réglementaire ou de sécurité.
 

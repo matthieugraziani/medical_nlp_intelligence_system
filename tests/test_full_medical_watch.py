@@ -173,3 +173,43 @@ def test_full_feed_collects_operator_configured_competitor_feed(monkeypatch) -> 
     assert report["source_status"]["MarketWatch"] == "ok"
     assert report["source_status"]["Example MedTech"] == "ok"
     assert report["source_counts"]["Example MedTech"] == 1
+
+
+
+def test_full_feed_attaches_cross_source_candidate_links(monkeypatch) -> None:
+    report = base_feed()
+    report["records"] = [
+        {
+            "source": "PubMed",
+            "source_id": "100",
+            "title": "Glioblastoma MRI segmentation",
+            "text": "Glioblastoma MRI research.",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/100/",
+            "mentions": [{"concept_id": "glioblastoma"}],
+            "priority_score": 80,
+            "date": "2026-01-01",
+        },
+        {
+            "source": "ClinicalTrials.gov",
+            "source_id": "NCT00000001",
+            "title": "Glioblastoma MRI study",
+            "text": "Glioblastoma MRI trial.",
+            "url": "https://clinicaltrials.gov/study/NCT00000001",
+            "mentions": [{"concept_id": "glioblastoma"}],
+            "priority_score": 70,
+            "date": "2026-02-01",
+        },
+    ]
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.build_unified_feed",
+        lambda *args, **kwargs: report,
+    )
+    monkeypatch.setattr("scripts.full_medical_watch.TECH_SOURCES", {})
+    monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
+    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+    monkeypatch.setattr("scripts.full_medical_watch.load_marketwatch_feeds", lambda: [])
+
+    result = build_full_medical_feed("glioblastoma")
+
+    assert result["records"][0]["related_records"]
+    assert result["records"][0]["related_records"][0]["source_id"] == "NCT00000001"
