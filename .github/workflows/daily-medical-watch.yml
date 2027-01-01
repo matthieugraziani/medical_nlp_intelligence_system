@@ -51,6 +51,13 @@ jobs:
       WATCH_RSS_LIMIT: ${{ github.event.inputs.rss_limit || '20' }}
       NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
       MARKETWATCH_FEEDS: ${{ vars.MARKETWATCH_FEEDS || '[]' }}
+      WATCH_SLACK_WEBHOOK_URL: ${{ secrets.WATCH_SLACK_WEBHOOK_URL }}
+      WATCH_SMTP_HOST: ${{ secrets.WATCH_SMTP_HOST }}
+      WATCH_SMTP_PORT: ${{ secrets.WATCH_SMTP_PORT || '587' }}
+      WATCH_SMTP_USERNAME: ${{ secrets.WATCH_SMTP_USERNAME }}
+      WATCH_SMTP_PASSWORD: ${{ secrets.WATCH_SMTP_PASSWORD }}
+      WATCH_SMTP_FROM: ${{ secrets.WATCH_SMTP_FROM }}
+      WATCH_EMAIL_TO: ${{ secrets.WATCH_EMAIL_TO }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
