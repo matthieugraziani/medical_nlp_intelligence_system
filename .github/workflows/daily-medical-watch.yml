@@ -56,12 +56,12 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
       - name: Restore SQLite watch database
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/medical_watch.sqlite3
           key: medical-watch-${{ runner.os }}-${{ github.run_id }}
@@ -80,7 +80,7 @@ jobs:
             ${NCBI_EMAIL:+--email "$NCBI_EMAIL"}
 
       - name: Publish change report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: medical-watch-report-${{ github.run_number }}
           path: |
