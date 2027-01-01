@@ -138,7 +138,13 @@ def _mapped_topics(
         entry = topic_mapping.get(source_label, {})
         if not isinstance(entry, dict) or entry.get("review_status") != "reviewed":
             continue
-        for topic in entry.get("topics", []):
+        mapped_topics = entry.get("topics", [])
+        if not isinstance(mapped_topics, list):
+            warnings.append(
+                f"{document_id}: topic mapping for {source_label!r} must be a list."
+            )
+            continue
+        for topic in mapped_topics:
             if topic in TOPIC_TERMS:
                 result.add(topic)
             else:
@@ -195,15 +201,28 @@ def _mapped_entities(
             continue
 
         identifier_scheme = str(entry.get("identifier_scheme", "source_note"))
-        source_identifiers = [
-            {
-                "scheme": identifier_scheme,
-                "value": str(note.get("value", "")),
-                "annotation_id": note["annotation_id"],
-            }
-            for note in notes_by_target.get(annotation["annotation_id"], [])
-            if note.get("value")
-        ]
+        source_identifiers = []
+        for note in notes_by_target.get(annotation["annotation_id"], []):
+            value = str(note.get("value", ""))
+            if not value:
+                continue
+            if note["kind"] == "normalization" and ":" in value:
+                scheme = value.split(":", 1)[0]
+            elif note["kind"] == "note":
+                scheme = identifier_scheme
+            else:
+                scheme = str(
+                    note.get("attribute_type")
+                    or note.get("note_type")
+                    or "source_annotation"
+                )
+            source_identifiers.append(
+                {
+                    "scheme": scheme,
+                    "value": value,
+                    "annotation_id": note["annotation_id"],
+                }
+            )
         mapped.append(
             {
                 "concept_id": target_concept,
@@ -290,6 +309,17 @@ def import_frasimed_archive(
                 {
                     "target_id": item.get("target_id"),
                     "annotation_id": item["annotation_id"],
+                    "scheme": (
+                        str(item.get("value", "")).split(":", 1)[0]
+                        if item["kind"] == "normalization"
+                        and ":" in str(item.get("value", ""))
+                        else str(
+                            item.get("note_type")
+                            or item.get("normalization_type")
+                            or item.get("attribute_type")
+                            or "source_annotation"
+                        )
+                    ),
                     "value": item.get("value", ""),
                     "kind": item["kind"],
                 }
