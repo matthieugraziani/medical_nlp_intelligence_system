@@ -46,6 +46,7 @@ nav:
       - Découpage du corpus: CORPUS_SPLITTING.md
       - Classification thématique: NLP_TOPIC_MODEL.md
       - Extraction NER: NLP_NER_TRAINING.md
+      - Revue humaine: FEEDBACK_ANNOTATION.md
   - Releases: RELEASES.md
   - Sécurité: SECURITY.md
   - Confidentialité des données: DATA_PRIVACY.md
