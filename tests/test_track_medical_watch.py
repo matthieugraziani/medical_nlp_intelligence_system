@@ -19,6 +19,8 @@ def test_incremental_report_passes_trial_limit_and_persists_records(
         ],
         "source_status": {"PubMed": "ok", "ClinicalTrials.gov": "ok"},
         "source_errors": {},
+        "source_counts": {"PubMed": 1},
+        "collection_scope": ["PubMed"],
         "limitations": [],
     }
 
@@ -43,4 +45,6 @@ def test_incremental_report_passes_trial_limit_and_persists_records(
     assert report["checked_count"] == 1
     assert report["stored_count"] == 1
     assert report["source_status"]["PubMed"] == "ok"
+    assert report["source_counts"]["PubMed"] == 1
+    assert report["collection_scope"] == ["PubMed"]
     assert report["change_counts"]["new"] == 1
