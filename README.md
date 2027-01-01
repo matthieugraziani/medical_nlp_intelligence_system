@@ -354,3 +354,14 @@ La collecte programmée conserve une base SQLite via le cache GitHub Actions et 
 ### Robustesse des connecteurs HTTP
 
 Les connecteurs PubMed et ClinicalTrials.gov réessaient automatiquement les erreurs réseau et les réponses serveur temporaires avec un délai exponentiel borné. Les erreurs HTTP permanentes ne sont pas masquées. PubMed récupère les notices par lots pour éviter de construire une URL EFetch excessivement longue. Les tests de reprise réseau sont simulés et n'appellent pas les services externes.
+
+
+### Classification thématique entraînable
+
+Une première brique ML multi-label (Multinomial Naive Bayes one-vs-rest) est disponible séparément du pipeline lexical. Elle exige un corpus JSONL annoté avec des splits explicites `train` et `test`, ainsi qu'un `doc_id` stable par document. Le modèle est entraîné uniquement sur `train` et évalué sur `test` :
+
+```bash
+python scripts/train_topic_model.py path/to/annotated-corpus.jsonl --output models/medical-topic-naive-bayes.json
+```
+
+Le corpus synthétique fourni n'a pas de splits et n'est pas un jeu d'entraînement valable. Les scores du modèle ne sont pas des probabilités calibrées et ne constituent pas une validation clinique. Voir [la documentation du classifieur](docs/NLP_TOPIC_MODEL.md). Le schéma d'annotation a également été réaligné sur les concepts et thèmes présents dans le lexique.
