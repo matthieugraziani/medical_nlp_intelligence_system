@@ -7,12 +7,14 @@ fetch full-text articles or make clinical recommendations.
 from __future__ import annotations
 
 import urllib.parse
-import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
 from typing import Any
 
-_BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+from src.sources.http import request_bytes
+
+_BASE_URL
+ = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 
 
 @dataclass(frozen=True)
@@ -38,19 +40,31 @@ class PubMedArticle:
 class PubMedClient:
     """Retrieve PubMed records through NCBI E-utilities."""
 
-    def __init__(self, *, email: str | None = None, tool: str = "medical-nlp-intelligence-system", timeout: float = 20.0) -> None:
+    def __init__(
+        self,
+        *,
+        email: str | None = None,
+        tool: str = "medical-nlp-intelligence-system",
+        timeout: float = 20.0,
+        max_retries: int = 2,
+    ) -> None:
         self.email = email
         self.tool = tool
         self.timeout = timeout
+        self.max_retries = max_retries
 
     def _fetch_xml(self, endpoint: str, params: dict[str, str]) -> ET.Element:
         query = {**params, "tool": self.tool}
         if self.email:
             query["email"] = self.email
         url = _BASE_URL + endpoint + "?" + urllib.parse.urlencode(query)
-        request = urllib.request.Request(url, headers={"User-Agent": self.tool})
-        with urllib.request.urlopen(request, timeout=self.timeout) as response:
-            return ET.fromstring(response.read())
+        content = request_bytes(
+            url,
+            headers={"User-Agent": self.tool},
+            timeout=self.timeout,
+            max_retries=self.max_retries,
+        )
+        return ET.fromstring(content)
 
     @staticmethod
     def _text(element: ET.Element | None) -> str:
@@ -105,14 +119,22 @@ class PubMedClient:
         ids = list(dict.fromkeys(node.text for node in search_root.findall(".//IdList/Id") if node.text))
         if not ids:
             return []
-        fetch_root = self._fetch_xml("efetch.fcgi", {
-            "db": "pubmed", "id": ",".join(ids), "retmode": "xml",
-        })
         records: list[PubMedArticle] = []
         seen: set[str] = set()
-        for node in fetch_root.findall(".//PubmedArticle"):
-            record = self._parse_article(node)
-            if record and record.pmid not in seen:
-                records.append(record)
-                seen.add(record.pmid)
+        batch_size = 200
+        for offset in range(0, len(ids), batch_size):
+            batch_ids = ids[offset : offset + batch_size]
+            fetch_root = self._fetch_xml(
+                "efetch.fcgi",
+                {
+                    "db": "pubmed",
+                    "id": ",".join(batch_ids),
+                    "retmode": "xml",
+                },
+            )
+            for node in fetch_root.findall(".//PubmedArticle"):
+                record = self._parse_article(node)
+                if record and record.pmid not in seen:
+                    records.append(record)
+                    seen.add(record.pmid)
         return records
