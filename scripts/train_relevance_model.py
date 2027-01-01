@@ -7,11 +7,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from src.nlp.evaluation import load_jsonl
 from src.nlp.relevance import (
     RelevanceNaiveBayes,
     evaluate_relevance_model,
     validate_relevance_splits,
+    load_relevance_jsonl,
 )
 
 
@@ -20,7 +20,7 @@ def train_relevance_model(
     output: str | Path,
 ) -> dict[str, Any]:
     """Fit on train only and evaluate on an explicit held-out test split."""
-    examples = load_jsonl(dataset)
+    examples = load_relevance_jsonl(dataset)
     validation_report = validate_relevance_splits(examples)
     if not validation_report["valid"]:
         raise ValueError(
