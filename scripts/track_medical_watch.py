@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from scripts.unified_medical_watch import build_unified_feed
+from scripts.full_medical_watch import build_full_medical_feed
 from src.sources.watch_store import MedicalWatchStore
 
 
@@ -19,11 +19,17 @@ def build_incremental_report(
     retmax: int = 20,
     page_size: int = 20,
     max_trials: int | None = None,
+    rss_limit: int = 20,
     email: str | None = None,
 ) -> dict[str, Any]:
     """Collect a feed, persist it, and return detected changes."""
-    feed = build_unified_feed(
-        query, retmax=retmax, page_size=page_size, max_trials=max_trials, email=email
+    feed = build_full_medical_feed(
+        query,
+        retmax=retmax,
+        page_size=page_size,
+        max_trials=max_trials,
+        rss_limit=rss_limit,
+        email=email,
     )
     store = MedicalWatchStore(database)
     changes = store.ingest(feed["records"])
@@ -49,6 +55,8 @@ def main() -> int:
     )
     parser.add_argument("--retmax", type=int, default=20)
     parser.add_argument("--page-size", type=int, default=20)
+    parser.add_argument("--max-trials", type=int)
+    parser.add_argument("--rss-limit", type=int, default=20)
     parser.add_argument("--email", help="Optional contact email passed to NCBI")
     parser.add_argument("--output", help="Optional JSON report path")
     args = parser.parse_args()
@@ -59,6 +67,7 @@ def main() -> int:
             retmax=args.retmax,
             page_size=args.page_size,
             max_trials=args.max_trials,
+            rss_limit=args.rss_limit,
             email=args.email,
         )
     except Exception as exc:

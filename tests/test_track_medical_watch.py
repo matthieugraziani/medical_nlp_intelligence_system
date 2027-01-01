@@ -27,7 +27,7 @@ def test_incremental_report_passes_trial_limit_and_persists_records(
         return feed
 
     monkeypatch.setattr(
-        "scripts.track_medical_watch.build_unified_feed", fake_feed
+        "scripts.track_medical_watch.build_full_medical_feed", fake_feed
     )
 
     report = build_incremental_report(
@@ -39,6 +39,7 @@ def test_incremental_report_passes_trial_limit_and_persists_records(
     )
 
     assert received["max_trials"] == 25
+    assert received["rss_limit"] == 20
     assert report["checked_count"] == 1
     assert report["stored_count"] == 1
     assert report["source_status"]["PubMed"] == "ok"

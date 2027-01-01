@@ -39,6 +39,7 @@ with st.sidebar:
     retmax = st.number_input("Nombre maximal de publications PubMed", 1, 1000, 100)
     page_size = st.number_input("Taille des pages ClinicalTrials.gov", 1, 1000, 100)
     max_trials = st.number_input("Nombre maximal d'essais", 1, 10000, 100)
+    rss_limit = st.number_input("Entrées par flux RSS", 1, 1000, 20)
 
     if st.button("Lancer la collecte", type="primary", use_container_width=True):
         if not query.strip():
@@ -52,6 +53,7 @@ with st.sidebar:
                         retmax=int(retmax),
                         page_size=int(page_size),
                         max_trials=int(max_trials),
+                        rss_limit=int(rss_limit),
                     )
                     st.success("Collecte terminée.")
                 except Exception as exc:

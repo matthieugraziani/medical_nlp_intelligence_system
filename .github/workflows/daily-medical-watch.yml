@@ -25,6 +25,11 @@ on:
         required: true
         default: "100"
         type: string
+      rss_limit:
+        description: "Maximum entries per configured RSS feed"
+        required: true
+        default: "20"
+        type: string
 
 permissions:
   contents: read
@@ -43,6 +48,7 @@ jobs:
       WATCH_RETMAX: ${{ github.event.inputs.retmax || '100' }}
       WATCH_PAGE_SIZE: ${{ github.event.inputs.page_size || '100' }}
       WATCH_MAX_TRIALS: ${{ github.event.inputs.max_trials || '100' }}
+      WATCH_RSS_LIMIT: ${{ github.event.inputs.rss_limit || '20' }}
       NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
     steps:
       - name: Checkout
@@ -68,6 +74,7 @@ jobs:
             --retmax "$WATCH_RETMAX" \
             --page-size "$WATCH_PAGE_SIZE" \
             --max-trials "$WATCH_MAX_TRIALS" \
+            --rss-limit "$WATCH_RSS_LIMIT" \
             --output outputs/medical-watch-changes.json \
             ${NCBI_EMAIL:+--email "$NCBI_EMAIL"}
 
