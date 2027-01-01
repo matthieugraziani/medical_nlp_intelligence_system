@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import json
 import urllib.parse
-import urllib.request
 from dataclasses import asdict, dataclass
 from typing import Any
+
+from src.sources.http import request_bytes
 
 _BASE_URL = "https://clinicaltrials.gov/api/v2/studies"
 
@@ -41,16 +42,19 @@ class ClinicalTrial:
 class ClinicalTrialsClient:
     """Search ClinicalTrials.gov API v2 and normalize study metadata."""
 
-    def __init__(self, *, timeout: float = 20.0) -> None:
+    def __init__(self, *, timeout: float = 20.0, max_retries: int = 2) -> None:
         self.timeout = timeout
+        self.max_retries = max_retries
 
     def _fetch_json(self, params: dict[str, str]) -> dict[str, Any]:
         url = _BASE_URL + "?" + urllib.parse.urlencode(params)
-        request = urllib.request.Request(
-            url, headers={"User-Agent": "medical-nlp-intelligence-system"}
+        content = request_bytes(
+            url,
+            headers={"User-Agent": "medical-nlp-intelligence-system"},
+            timeout=self.timeout,
+            max_retries=self.max_retries,
         )
-        with urllib.request.urlopen(request, timeout=self.timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
+        return json.loads(content.decode("utf-8"))
 
     @staticmethod
     def _date(value: Any) -> str:
