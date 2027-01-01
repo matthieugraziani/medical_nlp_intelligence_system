@@ -1,0 +1,193 @@
+"""Combine PubMed publications and ClinicalTrials.gov studies into one NLP-enriched feed."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from src.nlp import MedicalNLP
+from src.sources import ClinicalTrialsClient, PubMedClient
+
+_MONTHS = {
+    name.lower(): number
+    for number, name in enumerate(
+        ("January", "February", "March", "April", "May", "June",
+         "July", "August", "September", "October", "November", "December"),
+        start=1,
+    )
+}
+_MONTHS.update({name[:3].lower(): number for name, number in _MONTHS.items()})
+
+
+def _date_key(value: str) -> date:
+    """Parse common full and partial dates; unknown dates sort last."""
+    if not value:
+        return date.min
+    try:
+        return date.fromisoformat(value[:10])
+    except ValueError:
+        pass
+    match = re.fullmatch(r"(\d{4})(?:[- ]([A-Za-z]+))?", value.strip())
+    if not match:
+        return date.min
+    year = int(match.group(1))
+    month = _MONTHS.get((match.group(2) or "").lower(), 1)
+    return date(year, month, 1)
+
+
+def _nlp_fields(text: str, pipeline: MedicalNLP) -> dict[str, Any]:
+    analysis = pipeline.analyze(text)
+    return {
+        "mentions": [
+            {
+                "concept_id": item.concept_id,
+                "label": item.label,
+                "text": item.text,
+                "start": item.start,
+                "end": item.end,
+            }
+            for item in analysis.mentions
+        ],
+        "topics": [
+            {
+                "topic": item.topic,
+                "matches": list(item.matches),
+                "score": item.score,
+            }
+            for item in analysis.topics
+        ],
+    }
+
+
+def build_unified_feed(
+    query: str,
+    *,
+    retmax: int = 20,
+    page_size: int = 20,
+    email: str | None = None,
+) -> dict[str, Any]:
+    """Retrieve both sources, normalize records, deduplicate, sort, and analyze."""
+    if not query.strip():
+        raise ValueError("Search query must not be empty")
+
+    articles = PubMedClient(email=email).search(query, retmax=retmax)
+    trials = ClinicalTrialsClient().search(query, page_size=page_size)
+    pipeline = MedicalNLP()
+    records: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+
+    for article in articles:
+        source_id = article.pmid
+        key = ("PubMed", source_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        text = "\n".join(part for part in (article.title, article.abstract) if part)
+        records.append(
+            {
+                "source": "PubMed",
+                "source_id": source_id,
+                "title": article.title,
+                "date": article.publication_date,
+                "text": article.abstract,
+                "url": f"https://pubmed.ncbi.nlm.nih.gov/{source_id}/",
+                "metadata": {
+                    "authors": list(article.authors),
+                    "journal": article.journal,
+                    "doi": article.doi,
+                },
+                **_nlp_fields(text, pipeline),
+            }
+        )
+
+    for trial in trials:
+        source_id = trial.nct_id
+        key = ("ClinicalTrials.gov", source_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        text = "\n".join(
+            part for part in (trial.title, " ".join(trial.conditions),
+                              " ".join(trial.interventions)) if part
+        )
+        records.append(
+            {
+                "source": "ClinicalTrials.gov",
+                "source_id": source_id,
+                "title": trial.title,
+                "date": trial.start_date,
+                "text": " ".join(trial.conditions),
+                "url": f"https://clinicaltrials.gov/study/{source_id}",
+                "metadata": {
+                    "status": trial.status,
+                    "conditions": list(trial.conditions),
+                    "interventions": list(trial.interventions),
+                    "phases": list(trial.phases),
+                    "sponsor": trial.sponsor,
+                    "completion_date": trial.completion_date,
+                },
+                **_nlp_fields(text, pipeline),
+            }
+        )
+
+    records.sort(
+        key=lambda item: (_date_key(item["date"]), item["source"], item["source_id"]),
+        reverse=True,
+    )
+    return {
+        "query": query,
+        "result_count": len(records),
+        "source_counts": {
+            "PubMed": sum(item["source"] == "PubMed" for item in records),
+            "ClinicalTrials.gov": sum(
+                item["source"] == "ClinicalTrials.gov" for item in records
+            ),
+        },
+        "records": records,
+        "limitations": [
+            "The two sources use different date meanings: publication date for PubMed "
+            "and study start date for ClinicalTrials.gov.",
+            "Only public bibliographic abstracts and study registry metadata are used; "
+            "full-text articles and participant-level data are not retrieved.",
+            "NLP extraction is deterministic and lexicon-based, not a trained or "
+            "clinically validated model.",
+            "Topic scores are heuristic evidence, not probabilities or clinical "
+            "relevance assessments. Human review is required.",
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query", help="Shared search terms, e.g. glioblastoma AND MRI")
+    parser.add_argument("--retmax", type=int, default=20, help="Maximum PubMed records.")
+    parser.add_argument("--page-size", type=int, default=20, help="Maximum trial records.")
+    parser.add_argument("--email", help="Optional contact email passed to NCBI.")
+    parser.add_argument("--output", help="Optional JSON output path; defaults to stdout.")
+    args = parser.parse_args()
+    try:
+        report = build_unified_feed(
+            args.query,
+            retmax=args.retmax,
+            page_size=args.page_size,
+            email=args.email,
+        )
+    except Exception as exc:
+        print(f"Unified medical watch failed: {exc}", file=sys.stderr)
+        return 2
+
+    rendered = json.dumps(report, ensure_ascii=False, indent=2)
+    if args.output:
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+    else:
+        print(rendered)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
