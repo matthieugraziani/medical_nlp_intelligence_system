@@ -13,8 +13,7 @@ from typing import Any
 
 from src.sources.http import request_bytes
 
-_BASE_URL
- = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+_BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 
 
 @dataclass(frozen=True)
