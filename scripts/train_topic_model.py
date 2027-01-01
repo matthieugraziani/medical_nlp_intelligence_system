@@ -101,6 +101,15 @@ def train_topic_model(
         raise ValueError(
             "The corpus must contain explicit non-empty train and test splits."
         )
+    unreviewed = [
+        item for item in train_records + test_records
+        if item.get("review_status") != "adjudicated"
+    ]
+    if unreviewed:
+        raise ValueError(
+            f"{len(unreviewed)} train/test record(s) are not adjudicated; "
+            "set review_status='adjudicated' only after manual review."
+        )
 
     model = TopicNaiveBayes().fit(train_records)
     metrics = evaluate_topic_model(model, test_records)
