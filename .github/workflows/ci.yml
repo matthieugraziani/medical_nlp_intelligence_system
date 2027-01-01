@@ -32,6 +32,6 @@ jobs:
       - name: Ruff
         run: ruff check .
       - name: Compile Python files
-        run: python -m compileall -q main.py config src tests
+        run: python -m compileall -q main.py dashboard.py config scripts src tests
       - name: Tests
         run: pytest
