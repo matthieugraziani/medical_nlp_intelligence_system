@@ -9,6 +9,7 @@ from scripts.unified_medical_watch import _date_key, build_unified_feed
 from src.core.scoring import reg_priority, tech_priority
 from src.core.watch_scoring import score_watch_record
 from src.nlp import MedicalNLP
+from src.nlp.study_design import classify_study_design
 from src.sources.marketwatch import load_marketwatch_feeds
 from src.sources.rss import fetch_rss_records
 
@@ -59,6 +60,14 @@ def _enrich_rss_record(
         )
 
     record.update(score_watch_record(record, query))
+    if category == "scientific_rss":
+        record.update(
+            classify_study_design(
+                title=record.get("title", ""),
+                text=record.get("text", ""),
+                source=record.get("source", ""),
+            )
+        )
     return record
 
 
