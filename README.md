@@ -388,3 +388,14 @@ Après `pip install -e ".[dev,dashboard]"` :
 
 
 Le tableau de bord présente aussi l'état des connecteurs, les nouveautés/mises à jour détectées, des filtres par source, score et thème, ainsi qu'un export CSV des résultats filtrés.
+
+
+### Configurer MarketWatch
+
+La veille concurrentielle accepte uniquement des flux RSS/Atom HTTPS explicitement configurés par l'opérateur. Renseignez `MARKETWATCH_FEEDS` dans `.env` sous forme de tableau JSON :
+
+```dotenv
+MARKETWATCH_FEEDS='[{"name":"Example MedTech","url":"https://example.org/feed.xml","theme":"Medical imaging"}]'
+```
+
+Remplacez cet exemple par des flux officiels réellement vérifiés. Sans flux configuré, MarketWatch indique `not_configured` et n'invente aucune entreprise, levée de fonds ou actualité.
