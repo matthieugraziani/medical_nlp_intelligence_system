@@ -1,0 +1,73 @@
+name: Daily medical watch
+
+on:
+  schedule:
+    - cron: "15 5 * * *"
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "Search query sent to PubMed and ClinicalTrials.gov"
+        required: true
+        default: "glioblastoma AND MRI"
+        type: string
+      retmax:
+        description: "Maximum PubMed records"
+        required: true
+        default: "100"
+        type: string
+      page_size:
+        description: "Maximum ClinicalTrials.gov records"
+        required: true
+        default: "100"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-medical-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Collect and detect medical updates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WATCH_QUERY: ${{ github.event.inputs.query || vars.MEDICAL_WATCH_QUERY || 'glioblastoma AND MRI' }}
+      WATCH_RETMAX: ${{ github.event.inputs.retmax || '100' }}
+      WATCH_PAGE_SIZE: ${{ github.event.inputs.page_size || '100' }}
+      NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore SQLite watch database
+        uses: actions/cache@v4
+        with:
+          path: data/medical_watch.sqlite3
+          key: medical-watch-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            medical-watch-${{ runner.os }}-
+
+      - name: Run incremental medical watch
+        run: |
+          python scripts/track_medical_watch.py "$WATCH_QUERY" \
+            --database data/medical_watch.sqlite3 \
+            --retmax "$WATCH_RETMAX" \
+            --page-size "$WATCH_PAGE_SIZE" \
+            --output outputs/medical-watch-changes.json \
+            ${NCBI_EMAIL:+--email "$NCBI_EMAIL"}
+
+      - name: Publish change report
+        uses: actions/upload-artifact@v4
+        with:
+          name: medical-watch-report-${{ github.run_number }}
+          path: outputs/medical-watch-changes.json
+          if-no-files-found: error
+          retention-days: 30
