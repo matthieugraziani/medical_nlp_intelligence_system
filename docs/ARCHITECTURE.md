@@ -11,7 +11,8 @@ flowchart TD
     FULL --> RSS[ArXiv, regulators, BOAMP and configured competitors]
     API --> NLP[Deterministic NLP and relevance scoring]
     RSS --> NLP
-    NLP --> STORE[(SQLite watch store)]
+    NLP --> LINK[Candidate cross-source linking]
+    LINK --> STORE[(SQLite watch store)]
     STORE --> JSON[JSON change report]
     STORE --> UI
     JSON --> ART[GitHub Actions artifact]
@@ -35,6 +36,7 @@ flowchart TD
 | `scripts/full_medical_watch.py` | Unified API + RSS collection and source health |
 | `src/nlp/pipeline.py` | Deterministic lexicon-based entity/topic analysis |
 | `src/nlp/study_design.py` | Explainable study-design classification from publication metadata and text |
+| `src/core/record_linking.py` | Candidate links between records sharing explicit medical concepts and lexical terms |
 | `src/nlp/topic_model.py` | Experimental multi-label Naive Bayes classifier |
 | `src/nlp/ner_training.py` | Optional spaCy NER training pipeline |
 | `src/nlp/frasimed.py` | Provenance-preserving BRAT importer |
@@ -45,6 +47,7 @@ flowchart TD
 1. Structured APIs and RSS sources are queried independently.
 2. Each item is normalized to a source ID, title, date, summary and URL.
 3. NLP and source-specific heuristics assign triage scores and explanations; scientific records receive a study-design label where evidence is explicit.
+4. Candidate cross-source links are created only when medical concept IDs and text terms overlap; they are descriptive links, not clinical relations.
 4. SQLite compares the current record hash with the last stored version.
 5. The report lists new, updated and unchanged items and source errors.
 6. Dashboard and GitHub artifact expose the same report.
