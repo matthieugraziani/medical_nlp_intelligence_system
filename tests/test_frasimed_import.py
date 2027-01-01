@@ -47,7 +47,12 @@ def test_import_preserves_raw_annotations_and_only_applies_reviewed_mapping(
                 "identifier_scheme": "ICD-O-3.1",
             }
         },
-        "topics": {},
+        "topics": {
+            "MORFOLOGIA_NEOPLASIA": {
+                "review_status": "reviewed",
+                "topics": ["oncology"],
+            }
+        },
     }
     report = import_frasimed_archive(str(archive_path), mapping)
     record = report["records"][0]
@@ -58,6 +63,9 @@ def test_import_preserves_raw_annotations_and_only_applies_reviewed_mapping(
     assert record["entities"][0]["concept_id"] == "glioblastoma"
     assert record["entities"][0]["source_annotation_id"] == "T1"
     assert record["entities"][0]["source_identifiers"][0]["value"] == "8010/3"
+    assert record["entities"][0]["source_identifiers"][0]["scheme"] == "ICD-O-3.1"
+    assert record["entities"][0]["source_identifiers"][1]["scheme"] == "SNOMEDCT"
+    assert record["topics"] == ["oncology"]
     assert record["source_annotations"][2]["annotation_id"] == "N1"
     assert record["source_metadata"]["doi"] == "10.5281/zenodo.8355629"
     assert record["review_status"] == "unreviewed"
