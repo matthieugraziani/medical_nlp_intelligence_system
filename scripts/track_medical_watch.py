@@ -18,11 +18,12 @@ def build_incremental_report(
     database: str | Path,
     retmax: int = 20,
     page_size: int = 20,
+    max_trials: int | None = None,
     email: str | None = None,
 ) -> dict[str, Any]:
     """Collect a feed, persist it, and return detected changes."""
     feed = build_unified_feed(
-        query, retmax=retmax, page_size=page_size, email=email
+        query, retmax=retmax, page_size=page_size, max_trials=max_trials, email=email
     )
     store = MedicalWatchStore(database)
     changes = store.ingest(feed["records"])
@@ -32,6 +33,8 @@ def build_incremental_report(
         "stored_count": store.count(),
         "change_counts": changes["counts"],
         "events": changes["events"],
+        "source_status": feed["source_status"],
+        "source_errors": feed["source_errors"],
         "limitations": feed["limitations"],
     }
 
@@ -55,6 +58,7 @@ def main() -> int:
             database=args.database,
             retmax=args.retmax,
             page_size=args.page_size,
+            max_trials=args.max_trials,
             email=args.email,
         )
     except Exception as exc:
