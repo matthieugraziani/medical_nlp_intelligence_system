@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-spacy = pytest.importorskip("spacy")
-
 from src.nlp.ner_training import train_ner_model
+
+spacy = pytest.importorskip("spacy")
 
 
 def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -> None:
