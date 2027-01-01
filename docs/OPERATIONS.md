@@ -44,3 +44,22 @@ rétention durable.
 - `MEDICAL_WATCH_QUERY` : variable de dépôt facultative.
 - `MARKETWATCH_FEEDS` : variable JSON contenant les flux concurrents HTTPS.
 - `NCBI_EMAIL` : secret facultatif transmis à NCBI.
+
+
+## Notifications facultatives
+
+Le CLI planifié envoie un résumé uniquement lorsqu'il détecte de nouvelles notices,
+des mises à jour ou des erreurs de source. Les canaux sont désactivés sans
+configuration. Les messages contiennent les titres, les sources et les liens
+bibliographiques publics ; aucun résumé complet ni donnée clinique n'est envoyé.
+
+Variables locales ou secrets GitHub Actions :
+
+- `WATCH_SLACK_WEBHOOK_URL` : webhook entrant Slack (`hooks.slack.com` uniquement).
+- `WATCH_SMTP_HOST`, `WATCH_SMTP_PORT` : serveur SMTP avec STARTTLS.
+- `WATCH_SMTP_USERNAME`, `WATCH_SMTP_PASSWORD` : identifiants SMTP facultatifs, à fournir ensemble.
+- `WATCH_SMTP_FROM`, `WATCH_EMAIL_TO` : expéditeur et destinataires.
+
+Les erreurs de notification sont consignées dans le JSON du run et ne font pas
+échouer la collecte. Ne placez jamais ces valeurs dans Git ; utilisez des secrets
+GitHub Actions ou un fichier `.env` local non versionné.

@@ -24,6 +24,11 @@ def test_cli_accepts_trial_and_rss_limits(monkeypatch, tmp_path) -> None:
     output = tmp_path / "report.json"
     monkeypatch.setattr(track_medical_watch, "build_incremental_report", fake_report)
     monkeypatch.setattr(
+        track_medical_watch,
+        "send_watch_notifications",
+        lambda report: {"slack": {"status": "skipped"}, "email": {"status": "skipped"}},
+    )
+    monkeypatch.setattr(
         sys,
         "argv",
         [
