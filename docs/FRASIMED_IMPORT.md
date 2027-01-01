@@ -30,6 +30,10 @@ Unknown or unmapped labels remain in `source_annotations` and are counted in
 is performed. A mapped record remains `review_status: "unreviewed"` until the
 project's own manual review process marks it adjudicated.
 
+Topic mappings use the same explicit review gate: each source label can map to a
+list of project topic labels only when its mapping entry has
+`review_status: "reviewed"`. Unknown topic IDs are ignored with a warning.
+
 The default mapping is intentionally empty. Do not populate it until the
 archive's actual labels, note semantics, offset convention and identifier
 namespaces have been inspected. In particular, do not infer that every
@@ -38,7 +42,9 @@ namespaces have been inspected. In particular, do not infer that every
 ## Training gate
 
 After import, inspect the report and manually review the labels and offsets.
-Create train/validation/test splits by `doc_id` only after review. The training
+Set `review_status: "adjudicated"` only after this review, then create
+train/validation/test splits by `doc_id`. Both ML trainers reject records that
+are not adjudicated. The training
 CLIs require explicit splits and adjudicated records; the raw import is not
 directly accepted as a training corpus.
 
