@@ -40,6 +40,35 @@ def _metadata_text(value: Any) -> str:
     return str(value)
 
 
+def query_match_details(record: dict[str, Any], query: str) -> dict[str, Any]:
+    """Describe exact query-term coverage without treating a score as evidence."""
+    terms = _query_terms(query)
+    content_tokens = _tokens(
+        " ".join(
+            (
+                str(record.get("title", "")),
+                str(record.get("text", "")),
+            )
+        )
+    )
+    matched = sorted(terms & content_tokens)
+    missing = sorted(terms - content_tokens)
+    if not terms:
+        status = "unscoped"
+    elif not missing:
+        status = "exact"
+    elif matched:
+        status = "partial"
+    else:
+        status = "unrelated"
+    return {
+        "query_match_status": status,
+        "query_matched_terms": matched,
+        "query_missing_terms": missing,
+        "query_match_ratio": round(len(matched) / len(terms), 3) if terms else 0.0,
+    }
+
+
 def score_watch_record(record: dict[str, Any], query: str) -> dict[str, Any]:
     """Return an explainable 0–100 query-relevance score and its reasons.
 
