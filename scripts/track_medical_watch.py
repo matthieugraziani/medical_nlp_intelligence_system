@@ -55,6 +55,8 @@ def main() -> int:
     )
     parser.add_argument("--retmax", type=int, default=20)
     parser.add_argument("--page-size", type=int, default=20)
+    parser.add_argument("--max-trials", type=int)
+    parser.add_argument("--rss-limit", type=int, default=20)
     parser.add_argument("--email", help="Optional contact email passed to NCBI")
     parser.add_argument("--output", help="Optional JSON report path")
     args = parser.parse_args()
