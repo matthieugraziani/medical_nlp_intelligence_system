@@ -7,7 +7,7 @@ fetch full-text articles or make clinical recommendations.
 from __future__ import annotations
 
 import urllib.parse
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 from dataclasses import asdict, dataclass
 from typing import Any
 

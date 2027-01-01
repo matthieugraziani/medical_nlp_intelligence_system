@@ -1,0 +1,64 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  dependency-and-code-audit:
+    name: Dependency and static security audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audit tools
+        run: python -m pip install --upgrade pip pip-audit bandit
+      - name: Audit runtime and optional dependencies
+        run: |
+          # Temporary exception: patched Pillow 13.1.0 is not yet available
+          # from the configured package index; see docs/SECURITY.md.
+          pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9 \
+            -r requirements.txt \
+            -r requirements-dashboard.txt \
+            -r requirements-ml.txt \
+            -r requirements-optional.txt
+      - name: Bandit static analysis
+        run: bandit -q -r src scripts -x tests -ll
+
+  secret-scan:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  codeql:
+    name: CodeQL Python analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+          build-mode: none
+      - name: Analyze
+        uses: github/codeql-action/analyze@v3

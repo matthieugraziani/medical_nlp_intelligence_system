@@ -412,3 +412,11 @@ python scripts/import_frasimed.py /path/to/FRASIMED.zip --output outputs/frasime
 ```
 
 L'archive, les textes importés et les données cliniques générées ne sont pas versionnés. Voir [le guide d'import FRASIMED](docs/FRASIMED_IMPORT.md).
+
+
+## Sécurité et données
+
+La CI de sécurité vérifie les dépendances, les motifs de secrets et les vulnérabilités du code Python. Dependabot surveille les dépendances Python et GitHub Actions. Les archives FRASIMED, les textes cliniques bruts, les fichiers NIfTI, les bases SQLite et les modèles générés restent locaux et sont exclus de Git et du contexte Docker. Voir [la politique de données](docs/DATA_PRIVACY.md).
+
+
+La posture de sécurité et l'exception temporaire liée à une dépendance transitive Pillow sont documentées dans [docs/SECURITY.md](docs/SECURITY.md).

@@ -18,6 +18,13 @@ logs/
 outputs/
 models/
 data/
+*.zip
+*.nii
+*.nii.gz
+*.sqlite3
+*.db
+data/raw/
+data/private/
 *.pdf
 *.csv
 

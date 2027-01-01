@@ -1,13 +1,24 @@
-"""Small standard-library HTTP helper with bounded retries for public APIs."""
+"""HTTPS-only HTTP helper with bounded retries for public APIs."""
 
 from __future__ import annotations
 
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 
 _RETRYABLE_STATUS_CODES = {408, 425, 429, 500, 502, 503, 504}
+
+
+class _HTTPSOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject redirects that downgrade a request away from HTTPS."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlsplit(newurl)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise urllib.error.URLError("Refusing non-HTTPS redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def request_bytes(
@@ -18,7 +29,10 @@ def request_bytes(
     max_retries: int = 2,
     retry_backoff: float = 0.5,
 ) -> bytes:
-    """Fetch a URL and retry transient network/server failures with backoff."""
+    """Fetch an HTTPS URL and retry transient network/server failures with backoff."""
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+        raise ValueError("Only credential-free HTTPS URLs are allowed")
     if timeout <= 0:
         raise ValueError("timeout must be positive")
     if max_retries < 0:
@@ -27,9 +41,10 @@ def request_bytes(
         raise ValueError("retry_backoff cannot be negative")
 
     request = urllib.request.Request(url, headers=headers)
+    opener = urllib.request.build_opener(_HTTPSOnlyRedirectHandler())
     for attempt in range(max_retries + 1):
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with opener.open(request, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as exc:
             if exc.code not in _RETRYABLE_STATUS_CODES or attempt == max_retries:

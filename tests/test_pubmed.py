@@ -70,3 +70,16 @@ def test_search_fetches_large_id_lists_in_bounded_batches(monkeypatch) -> None:
     assert len(fetch_calls) == 2
     assert len(fetch_calls[0]["id"].split(",")) == 200
     assert fetch_calls[1]["id"] == "201"
+
+
+def test_fetch_xml_rejects_entity_expansion(monkeypatch) -> None:
+    from defusedxml.common import EntitiesForbidden
+
+    monkeypatch.setattr(
+        "src.sources.pubmed.request_bytes",
+        lambda *args, **kwargs: (
+            b'<!DOCTYPE foo [<!ENTITY x "boom">]><foo>&x;</foo>'
+        ),
+    )
+    with pytest.raises(EntitiesForbidden):
+        PubMedClient()._fetch_xml("https://example.org", {})
