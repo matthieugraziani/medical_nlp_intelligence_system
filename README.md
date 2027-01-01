@@ -385,3 +385,6 @@ Après `pip install -e ".[dev,dashboard]"` :
 - `medical-nlp-split-corpus` : créer les splits sans fuite par document.
 - `medical-nlp-train-topic` : entraîner le classifieur thématique.
 - `medical-nlp-train-ner` : entraîner le modèle NER spaCy (extra `ml` requis).
+
+
+Le tableau de bord présente aussi l'état des connecteurs, les nouveautés/mises à jour détectées, des filtres par source, score et thème, ainsi qu'un export CSV des résultats filtrés.
