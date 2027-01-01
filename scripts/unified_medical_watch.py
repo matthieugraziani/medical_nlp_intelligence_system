@@ -73,6 +73,7 @@ def build_unified_feed(
     *,
     retmax: int = 20,
     page_size: int = 20,
+    max_trials: int | None = None,
     email: str | None = None,
 ) -> dict[str, Any]:
     """Retrieve both sources, normalize records, deduplicate, sort, and analyze."""
@@ -87,7 +88,10 @@ def build_unified_feed(
         source_errors["PubMed"] = f"{type(exc).__name__}: {exc}"
 
     try:
-        trials = ClinicalTrialsClient().search(query, page_size=page_size)
+        trial_kwargs: dict[str, Any] = {"page_size": page_size}
+        if max_trials is not None:
+            trial_kwargs["max_results"] = max_trials
+        trials = ClinicalTrialsClient().search(query, **trial_kwargs)
     except Exception as exc:
         trials = []
         source_errors["ClinicalTrials.gov"] = f"{type(exc).__name__}: {exc}"
@@ -197,7 +201,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query", help="Shared search terms, e.g. glioblastoma AND MRI")
     parser.add_argument("--retmax", type=int, default=20, help="Maximum PubMed records.")
-    parser.add_argument("--page-size", type=int, default=20, help="Maximum trial records.")
+    parser.add_argument("--page-size", type=int, default=20, help="ClinicalTrials.gov API page size.")
+    parser.add_argument(
+        "--max-trials",
+        type=int,
+        help="Optional total ClinicalTrials.gov result limit; follows API pagination.",
+    )
     parser.add_argument("--email", help="Optional contact email passed to NCBI.")
     parser.add_argument("--output", help="Optional JSON output path; defaults to stdout.")
     args = parser.parse_args()
@@ -206,6 +215,7 @@ def main() -> int:
             args.query,
             retmax=args.retmax,
             page_size=args.page_size,
+            max_trials=args.max_trials,
             email=args.email,
         )
     except Exception as exc:
