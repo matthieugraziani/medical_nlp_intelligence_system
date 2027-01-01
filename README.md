@@ -455,3 +455,17 @@ python scripts/export_watch_feedback.py --database data/medical_watch.sqlite3 --
 L'export exclut les notices encore « à évaluer » et n'inclut pas les notes libres.
 Il sert de base d'évaluation ou de futur entraînement après revue de la qualité
 et des splits ; il n'est pas directement un corpus NER.
+
+
+### Classifieur expérimental de pertinence
+
+Après avoir annoté suffisamment de notices pertinentes et non pertinentes,
+créez des splits sans fuite puis entraînez le baseline :
+
+```bash
+python scripts/split_relevance_corpus.py outputs/watch-feedback.jsonl --output outputs/watch-feedback-split.jsonl
+python scripts/train_relevance_model.py outputs/watch-feedback-split.jsonl --output models/medical-relevance-naive-bayes.json
+```
+
+Le modèle est entraîné uniquement sur les labels humains et évalué sur un test
+séparé. Voir [la documentation du classifieur](docs/RELEVANCE_MODEL.md).
