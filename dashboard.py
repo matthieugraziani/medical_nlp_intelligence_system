@@ -26,7 +26,9 @@ st.set_page_config(
     layout="wide",
 )
 st.title("Medical NLP Intelligence System")
-st.caption("Veille scientifique PubMed et ClinicalTrials.gov")
+st.caption(
+    "Veille scientifique, essais cliniques, réglementation et marchés publics"
+)
 
 st.warning(
     "Les scores et catégories sont des indicateurs heuristiques de tri. "
@@ -45,7 +47,7 @@ with st.sidebar:
         if not query.strip():
             st.error("La requête ne peut pas être vide.")
         else:
-            with st.spinner("Interrogation de PubMed et ClinicalTrials.gov..."):
+            with st.spinner("Collecte des sources scientifiques et réglementaires..."):
                 try:
                     st.session_state["last_watch_report"] = build_incremental_report(
                         query,
@@ -67,8 +69,38 @@ if last_report:
     columns[1].metric("Nouvelles", counts["new"])
     columns[2].metric("Mises à jour", counts["updated"])
     columns[3].metric("Sans changement", counts["unchanged"])
-    for source, message in last_report.get("source_errors", {}).items():
-        st.warning(f"Source indisponible — {source} : {message}")
+
+    source_status = last_report.get("source_status", {})
+    source_errors = last_report.get("source_errors", {})
+    if source_status:
+        st.subheader("État des sources")
+        status_rows = []
+        for source, status in sorted(source_status.items()):
+            messages = [
+                f"{key}: {value}"
+                for key, value in source_errors.items()
+                if key == source or key.startswith(f"{source} /")
+            ]
+            status_rows.append(
+                {
+                    "Source": source,
+                    "Statut": status,
+                    "Détail": " | ".join(messages),
+                }
+            )
+        st.dataframe(
+            pd.DataFrame(status_rows),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+    if last_report.get("events"):
+        with st.expander("Nouveautés et mises à jour détectées"):
+            st.dataframe(
+                pd.DataFrame(last_report["events"]),
+                use_container_width=True,
+                hide_index=True,
+            )
 
 st.subheader("Base de veille")
 if not _DATABASE.exists():
@@ -89,12 +121,32 @@ if not records:
     st.stop()
 
 search_text = st.text_input("Rechercher dans les notices")
+filter_columns = st.columns(3)
 sources = sorted({str(item.get("source", "")) for item in records})
-selected_source = st.selectbox("Source", ["Toutes"] + sources)
+selected_source = filter_columns[0].selectbox("Source", ["Toutes"] + sources)
+min_score = filter_columns[1].slider("Score de priorité minimum", 0, 100, 0)
+all_topics = sorted(
+    {
+        str(topic.get("topic"))
+        for item in records
+        for topic in item.get("topics", [])
+        if isinstance(topic, dict) and topic.get("topic")
+    }
+)
+selected_topics = filter_columns[2].multiselect("Thématiques", all_topics)
 
 filtered = []
 for record in records:
     if selected_source != "Toutes" and record.get("source") != selected_source:
+        continue
+    if int(record.get("priority_score", 0)) < min_score:
+        continue
+    record_topics = {
+        str(topic.get("topic"))
+        for topic in record.get("topics", [])
+        if isinstance(topic, dict) and topic.get("topic")
+    }
+    if selected_topics and not set(selected_topics).intersection(record_topics):
         continue
     searchable = " ".join(
         (
@@ -121,7 +173,15 @@ rows = [
     }
     for item in filtered
 ]
-st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+dataframe = pd.DataFrame(rows)
+st.dataframe(dataframe, use_container_width=True, hide_index=True)
+if not dataframe.empty:
+    st.download_button(
+        "Exporter la sélection en CSV",
+        data=dataframe.to_csv(index=False).encode("utf-8-sig"),
+        file_name="medical-watch-selection.csv",
+        mime="text/csv",
+    )
 
 if filtered:
     choices = {
@@ -137,3 +197,5 @@ if filtered:
         st.write(f"- {reason}")
     with st.expander("Métadonnées complètes"):
         st.json(selected_record)
+elif records:
+    st.info("Aucune notice ne correspond aux filtres sélectionnés.")
