@@ -1,0 +1,104 @@
+"""SQLite persistence and change detection for incremental medical watch runs."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+
+class MedicalWatchStore:
+    """Persist normalized source records and classify new, changed, and known items."""
+
+    def __init__(self, database: str | Path) -> None:
+        self.database = str(database)
+        if self.database != ":memory:":
+            Path(self.database).parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.database)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    def _initialize(self) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS watched_records (
+                    source TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    content_hash TEXT NOT NULL,
+                    first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (source, source_id)
+                )
+                """
+            )
+
+    @staticmethod
+    def _serialize(record: dict[str, Any]) -> tuple[str, str]:
+        payload = json.dumps(record, ensure_ascii=False, sort_keys=True)
+        digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        return payload, digest
+
+    def ingest(self, records: list[dict[str, Any]]) -> dict[str, Any]:
+        """Store records and return change events for this run."""
+        events: list[dict[str, Any]] = []
+        counts = {"new": 0, "updated": 0, "unchanged": 0}
+        with self._connect() as connection:
+            for record in records:
+                source = str(record.get("source", "")).strip()
+                source_id = str(record.get("source_id", "")).strip()
+                if not source or not source_id:
+                    raise ValueError("Every record must contain source and source_id")
+                payload, digest = self._serialize(record)
+                existing = connection.execute(
+                    "SELECT content_hash FROM watched_records "
+                    "WHERE source = ? AND source_id = ?",
+                    (source, source_id),
+                ).fetchone()
+                if existing is None:
+                    change = "new"
+                    connection.execute(
+                        "INSERT INTO watched_records "
+                        "(source, source_id, payload, content_hash) VALUES (?, ?, ?, ?)",
+                        (source, source_id, payload, digest),
+                    )
+                elif existing["content_hash"] != digest:
+                    change = "updated"
+                    connection.execute(
+                        "UPDATE watched_records SET payload = ?, content_hash = ?, "
+                        "last_seen = CURRENT_TIMESTAMP WHERE source = ? AND source_id = ?",
+                        (payload, digest, source, source_id),
+                    )
+                else:
+                    change = "unchanged"
+                    connection.execute(
+                        "UPDATE watched_records SET last_seen = CURRENT_TIMESTAMP "
+                        "WHERE source = ? AND source_id = ?",
+                        (source, source_id),
+                    )
+                counts[change] += 1
+                if change != "unchanged":
+                    events.append(
+                        {
+                            "change": change,
+                            "source": source,
+                            "source_id": source_id,
+                            "title": record.get("title", ""),
+                            "url": record.get("url", ""),
+                        }
+                    )
+        return {"counts": counts, "events": events}
+
+    def count(self) -> int:
+        """Return the number of unique records stored."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT COUNT(*) AS total FROM watched_records"
+            ).fetchone()
+        return int(row["total"])
