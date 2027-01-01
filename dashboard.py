@@ -200,6 +200,22 @@ if filtered:
     st.write("Raisons du classement")
     for reason in selected_record.get("priority_reasons", []):
         st.write(f"- {reason}")
+    related_records = selected_record.get("related_records", [])
+    if related_records:
+        with st.expander(f"Documents potentiellement associés ({len(related_records)})"):
+            st.caption(
+                "Liens documentaires candidats fondés sur des concepts médicaux et des termes "
+                "communs ; ils ne prouvent aucune relation clinique."
+            )
+            for related in related_records:
+                st.write(f"{related.get('source')} — {related.get('title')}")
+                st.caption(
+                    f"Score de rapprochement lexical : {related.get('relation_score', 0)}/100"
+                )
+                for reason in related.get("relation_reasons", []):
+                    st.write(f"- {reason}")
+                if related.get("url"):
+                    st.markdown(f"[Ouvrir la source]({related['url']})")
     with st.expander("Métadonnées complètes"):
         st.json(selected_record)
 elif records:
