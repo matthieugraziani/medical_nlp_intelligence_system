@@ -68,6 +68,8 @@ def test_import_preserves_raw_annotations_and_only_applies_reviewed_mapping(
     assert record["topics"] == ["oncology"]
     assert record["source_annotations"][2]["annotation_id"] == "N1"
     assert record["source_metadata"]["doi"] == "10.5281/zenodo.8355629"
+    assert len(record["source_metadata"]["text_sha256"]) == 64
+    assert len(record["source_metadata"]["annotation_sha256"]) == 64
     assert record["review_status"] == "unreviewed"
 
 
