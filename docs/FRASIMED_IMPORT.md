@@ -34,6 +34,14 @@ Topic mappings use the same explicit review gate: each source label can map to a
 list of project topic labels only when its mapping entry has
 `review_status: "reviewed"`. Unknown topic IDs are ignored with a warning.
 
+Topic mappings use the same explicit review gate: each source label can map to a
+list of project topic labels only when its mapping entry has
+`review_status: "reviewed"`. Unknown topic IDs are ignored with a warning.
+
+Normalization identifiers with an explicit namespace prefix retain that prefix
+(e.g. `SNOMEDCT`); free-text notes use the identifier scheme only when that
+scheme is explicitly declared in the reviewed mapping.
+
 The default mapping is intentionally empty. Do not populate it until the
 archive's actual labels, note semantics, offset convention and identifier
 namespaces have been inspected. In particular, do not infer that every
