@@ -32,9 +32,17 @@
               "glioblastoma",
               "glioma",
               "brain_tumor",
+              "renal_tumor",
+              "nephroblastoma",
+              "recurrence",
+              "nephrectomy",
               "magnetic_resonance_imaging",
+              "computed_tomography",
               "radiotherapy",
               "immunotherapy",
+              "vincristine",
+              "dactinomycin",
+              "doxorubicin",
               "clinical_trial",
               "adverse_event",
               "medical_device"
@@ -59,6 +67,7 @@
         "enum": [
           "oncology",
           "medical_imaging",
+          "oncology_treatment",
           "clinical_research",
           "regulatory_safety"
         ]
