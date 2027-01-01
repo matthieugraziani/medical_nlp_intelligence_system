@@ -55,3 +55,24 @@ traitement et n'évalue pas la qualité des preuves. Il classe uniquement la
 pertinence documentaire par rapport aux labels humains. La qualité dépend de la
 diversité des sources, de l'équilibre des classes et de la cohérence des
 annotations.
+
+
+## Utiliser le modèle dans le dashboard
+
+Après entraînement, placez le fichier JSON sous
+`models/medical-relevance-naive-bayes.json` (ce dossier est ignoré par Git).
+Le dashboard le charge automatiquement s'il existe. Un chemin différent peut
+être fourni via `MEDICAL_WATCH_RELEVANCE_MODEL`.
+
+Les prédictions apparaissent dans le tableau et les filtres. Elles sont
+explicitement marquées expérimentales. Les scores sont relatifs, non calibrés,
+et ne remplacent pas la revue humaine.
+
+Pour générer un export indépendant :
+
+```bash
+python scripts/predict_watch_relevance.py \
+  --database data/medical_watch.sqlite3 \
+  --model models/medical-relevance-naive-bayes.json \
+  --output outputs/watch-relevance-predictions.jsonl
+```

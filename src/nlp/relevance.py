@@ -387,3 +387,26 @@ def evaluate_relevance_model(
             "not evidence of clinical validity."
         ),
     }
+
+
+
+def predict_relevance_records(
+    model: RelevanceNaiveBayes,
+    records: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return copies of records enriched with experimental relevance predictions."""
+    enriched = []
+    for record in records:
+        text = " ".join(
+            (str(record.get("title", "")), str(record.get("text", "")))
+        ).strip()
+        scores = model.predict_scores(text)
+        enriched.append(
+            {
+                **record,
+                "ml_relevance_prediction": model.predict(text),
+                "ml_relevance_scores": scores,
+                "ml_relevance_score": scores["relevant"],
+            }
+        )
+    return enriched

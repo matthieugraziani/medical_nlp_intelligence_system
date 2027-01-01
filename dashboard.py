@@ -12,6 +12,7 @@ import streamlit as st
 from scripts.track_medical_watch import build_incremental_report
 from src.reporting.watch_analytics import build_watch_analytics
 from src.nlp.feedback import WatchFeedbackStore
+from src.nlp.relevance import RelevanceNaiveBayes, predict_relevance_records
 from src.sources.watch_store import MedicalWatchStore
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parent
@@ -122,16 +123,37 @@ if not records:
     st.info("La base est vide. Lancez une collecte pour importer les premières notices.")
     st.stop()
 
+_RELEVANCE_MODEL = Path(
+    os.getenv(
+        "MEDICAL_WATCH_RELEVANCE_MODEL",
+        str(_REPOSITORY_ROOT / "models" / "medical-relevance-naive-bayes.json"),
+    )
+)
+relevance_model_loaded = False
+relevance_model_error = None
+if _RELEVANCE_MODEL.exists():
+    try:
+        relevance_model = RelevanceNaiveBayes.load(_RELEVANCE_MODEL)
+        records = predict_relevance_records(relevance_model, records)
+        relevance_model_loaded = True
+    except (OSError, ValueError, KeyError) as exc:
+        relevance_model_error = type(exc).__name__
+
 feedback_store = WatchFeedbackStore(_DATABASE)
 saved_feedback = feedback_store.list_feedback(limit=5000)
 reviewed_count = sum(item["relevance"] in {"relevant", "not_relevant"} for item in saved_feedback)
 analytics = build_watch_analytics(records)
 st.subheader("Indicateurs de veille")
-metric_columns = st.columns(4)
+metric_columns = st.columns(5)
 metric_columns[0].metric("Notices en base", analytics["total_records"])
 metric_columns[1].metric("Sources représentées", len(analytics["source_counts"]))
 metric_columns[2].metric("Notices avec documents associés", analytics["linked_records"])
 metric_columns[3].metric("Notices évaluées par un humain", reviewed_count)
+metric_columns[4].metric("Modèle de pertinence", "Chargé" if relevance_model_loaded else "Absent")
+if relevance_model_error:
+    st.warning(f"Modèle de pertinence ignoré : {relevance_model_error}.")
+elif not relevance_model_loaded:
+    st.caption("Aucun modèle ML local chargé. Les prédictions apparaîtront après entraînement d'un modèle à partir des annotations humaines.")
 
 chart_columns = st.columns(3)
 source_frame = pd.DataFrame.from_dict(
@@ -171,7 +193,7 @@ if trend_sources:
     )
 
 search_text = st.text_input("Rechercher dans les notices")
-filter_columns = st.columns(4)
+filter_columns = st.columns(5 if relevance_model_loaded else 4)
 sources = sorted({str(item.get("source", "")) for item in records})
 selected_source = filter_columns[0].selectbox("Source", ["Toutes"] + sources)
 min_score = filter_columns[1].slider("Score de priorité minimum", 0, 100, 0)
@@ -186,6 +208,11 @@ all_topics = sorted(
 selected_topics = filter_columns[2].multiselect("Thématiques", all_topics)
 all_designs = sorted({str(item.get("study_design_label")) for item in records if item.get("study_design_label")})
 selected_design = filter_columns[3].selectbox("Type d’étude", ["Tous"] + all_designs)
+selected_ml_relevance = "Toutes"
+if relevance_model_loaded:
+    selected_ml_relevance = filter_columns[4].selectbox(
+        "Pertinence ML (exp.)", ["Toutes", "Pertinent", "Non pertinent"]
+    )
 
 filtered = []
 for record in records:
@@ -195,6 +222,10 @@ for record in records:
         continue
     if selected_design != "Tous" and record.get("study_design_label") != selected_design:
         continue
+    if relevance_model_loaded and selected_ml_relevance != "Toutes":
+        expected_prediction = "relevant" if selected_ml_relevance == "Pertinent" else "not_relevant"
+        if record.get("ml_relevance_prediction") != expected_prediction:
+            continue
     record_topics = {
         str(topic.get("topic"))
         for topic in record.get("topics", [])
@@ -221,6 +252,8 @@ rows = [
         "Titre": item.get("title", ""),
         "Date source": item.get("date", ""),
         "Type d’étude": item.get("study_design_label", ""),
+        "Pertinence ML (exp.)": item.get("ml_relevance_prediction", ""),
+        "Score relatif ML": round(float(item.get("ml_relevance_score", 0.0)), 3) if relevance_model_loaded else "",
         "Priorité": item.get("priority_label", ""),
         "Score": item.get("priority_score", 0),
         "Première détection": item.get("first_seen", ""),
@@ -247,6 +280,16 @@ if filtered:
     selected_record = choices[selected_label]
     if selected_record.get("url"):
         st.markdown(f"[Ouvrir la notice source]({selected_record['url']})")
+    if relevance_model_loaded:
+        with st.expander("Prédiction du modèle de pertinence (expérimental)"):
+            st.write("Classe prédite :", selected_record.get("ml_relevance_prediction"))
+            model_scores = pd.DataFrame.from_dict(
+                selected_record.get("ml_relevance_scores", {}),
+                orient="index",
+                columns=["Score relatif"],
+            )
+            st.bar_chart(model_scores)
+            st.caption("Scores relatifs non calibrés, à vérifier par un humain.")
     st.write("Raisons du classement")
     for reason in selected_record.get("priority_reasons", []):
         st.write(f"- {reason}")

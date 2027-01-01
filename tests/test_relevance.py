@@ -9,6 +9,7 @@ from src.nlp.relevance import (
     evaluate_relevance_model,
     split_relevance_records,
     validate_relevance_splits,
+    predict_relevance_records,
 )
 
 
@@ -126,3 +127,24 @@ def test_relevance_split_validator_detects_document_leakage() -> None:
     report = validate_relevance_splits(records)
     assert report["valid"] is False
     assert any("doc-1" in error for error in report["errors"])
+
+
+
+def test_predict_relevance_records_adds_scores_without_mutating_inputs() -> None:
+    model = RelevanceNaiveBayes().fit([
+        _example("1", "relevant", "glioblastoma brain tumor MRI"),
+        _example("2", "relevant", "glioma radiology imaging"),
+        _example("3", "not_relevant", "cooking recipe kitchen"),
+        _example("4", "not_relevant", "football match sports"),
+    ])
+    records = [{
+        "source": "PubMed",
+        "source_id": "123",
+        "title": "Glioblastoma MRI",
+        "text": "Brain tumor imaging research.",
+    }]
+    enriched = predict_relevance_records(model, records)
+    assert "ml_relevance_prediction" not in records[0]
+    assert enriched[0]["ml_relevance_prediction"] == "relevant"
+    assert enriched[0]["ml_relevance_score"] > 0.5
+    assert set(enriched[0]["ml_relevance_scores"]) == {"relevant", "not_relevant"}
