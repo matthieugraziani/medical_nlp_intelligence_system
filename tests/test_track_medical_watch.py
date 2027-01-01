@@ -39,6 +39,7 @@ def test_incremental_report_passes_trial_limit_and_persists_records(
     )
 
     assert received["max_trials"] == 25
+    assert received["rss_limit"] == 20
     assert report["checked_count"] == 1
     assert report["stored_count"] == 1
     assert report["source_status"]["PubMed"] == "ok"
