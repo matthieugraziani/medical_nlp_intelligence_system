@@ -37,7 +37,7 @@ nav:
   - Déploiement: DEPLOYMENT.md
   - Veille incrémentale: INCREMENTAL_WATCH.md
   - Scoring: WATCH_SCORING.md
-  - Documents associés: RECORD_LINKING.md
+  - Documents associés: RECORD_LINKING.md\n  - Indicateurs et tendances: ANALYTICS.md
   - NLP:
       - Annotation: annotation/medical-corpus-annotation-guidelines.md
       - Import FRASIMED: FRASIMED_IMPORT.md
