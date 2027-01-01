@@ -34,6 +34,19 @@ def build_incremental_report(
     )
     store = MedicalWatchStore(database)
     changes = store.ingest(feed["records"])
+    relevance_by_key = {
+        (str(item.get("source", "")), str(item.get("source_id", ""))): item
+        for item in feed["records"]
+    }
+    for event in changes["events"]:
+        record = relevance_by_key.get(
+            (str(event.get("source", "")), str(event.get("source_id", ""))),
+            {},
+        )
+        event["priority_score"] = record.get("priority_score")
+        event["query_match_status"] = record.get("query_match_status", "unscoped")
+        event["query_matched_terms"] = record.get("query_matched_terms", [])
+        event["query_missing_terms"] = record.get("query_missing_terms", [])
     return {
         "query": query,
         "checked_count": feed["result_count"],
@@ -43,6 +56,7 @@ def build_incremental_report(
         "source_status": feed["source_status"],
         "source_errors": feed["source_errors"],
         "source_counts": feed["source_counts"],
+        "query_relevance_counts": feed.get("query_relevance_counts", {}),
         "collection_scope": feed["collection_scope"],
         "limitations": feed["limitations"],
     }

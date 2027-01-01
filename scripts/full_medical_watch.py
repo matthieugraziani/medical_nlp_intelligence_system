@@ -8,7 +8,7 @@ from config.sources import REG_SOURCES, TECH_SOURCES
 from scripts.unified_medical_watch import _date_key, build_unified_feed
 from src.core.scoring import reg_priority, tech_priority
 from src.core.record_linking import link_related_records
-from src.core.watch_scoring import score_watch_record
+from src.core.watch_scoring import query_match_details, score_watch_record
 from src.nlp import MedicalNLP
 from src.nlp.study_design import classify_study_design
 from src.sources.marketwatch import load_marketwatch_feeds
@@ -61,6 +61,7 @@ def _enrich_rss_record(
         )
 
     record.update(score_watch_record(record, query))
+    record.update(query_match_details(record, query))
     if category == "scientific_rss":
         record.update(
             classify_study_design(
@@ -213,6 +214,9 @@ def build_full_medical_feed(
         else:
             source_status["MarketWatch"] = "error"
 
+    for item in records:
+        item.update(query_match_details(item, query))
+
     records = link_related_records(records)
     records.sort(
         key=lambda item: (
@@ -233,7 +237,13 @@ def build_full_medical_feed(
     report["source_counts"] = source_counts
     report["source_status"] = source_status
     report["source_errors"] = source_errors
+    relevance_counts = {"exact": 0, "partial": 0, "unrelated": 0, "unscoped": 0}
+    for item in records:
+        status = str(item.get("query_match_status", "unscoped"))
+        relevance_counts[status] = relevance_counts.get(status, 0) + 1
+    report["query_relevance_counts"] = relevance_counts
     report["limitations"] = list(report["limitations"]) + [
+        "RSS records come from broad publisher feeds; query_match_status distinguishes exact, partial and unrelated records. A relevance score is a triage signal, not clinical evidence.",
         "RSS sources may be unavailable, change format, or return incomplete entries; check source_status and source_errors.",
         "MarketWatch only reads operator-configured HTTPS RSS feeds; coverage depends on the configured publishers.",
         "Regulatory priority is a keyword heuristic and requires review against the original authority notice.",
