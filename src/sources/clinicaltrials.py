@@ -101,21 +101,52 @@ class ClinicalTrialsClient:
             completion_date=cls._date(completion),
         )
 
-    def search(self, query: str, *, page_size: int = 20) -> list[ClinicalTrial]:
-        """Search studies by condition, intervention, title, or other API terms."""
+    def search(
+        self,
+        query: str,
+        *,
+        page_size: int = 20,
+        max_results: int | None = None,
+    ) -> list[ClinicalTrial]:
+        """Search studies, following API page tokens up to an optional total limit."""
         if not query.strip():
             raise ValueError("ClinicalTrials.gov query must not be empty")
         if not 1 <= page_size <= 1000:
             raise ValueError("page_size must be between 1 and 1000")
+        if max_results is not None and not 1 <= max_results <= 10000:
+            raise ValueError("max_results must be between 1 and 10000")
 
-        payload = self._fetch_json(
-            {"query.term": query, "pageSize": str(page_size), "format": "json"}
-        )
+        result_limit = max_results if max_results is not None else page_size
         records: list[ClinicalTrial] = []
-        seen: set[str] = set()
-        for study in payload.get("studies") or []:
-            record = self._parse_study(study)
-            if record and record.nct_id not in seen:
-                records.append(record)
-                seen.add(record.nct_id)
-        return records
+        seen_ids: set[str] = set()
+        seen_tokens: set[str] = set()
+        page_token: str | None = None
+
+        while len(records) < result_limit:
+            params = {
+                "query.term": query,
+                "pageSize": str(page_size),
+                "format": "json",
+            }
+            if page_token:
+                params["pageToken"] = page_token
+            payload = self._fetch_json(params)
+
+            for study in payload.get("studies") or []:
+                record = self._parse_study(study)
+                if record and record.nct_id not in seen_ids:
+                    records.append(record)
+                    seen_ids.add(record.nct_id)
+                    if len(records) >= result_limit:
+                        break
+
+            next_token = str(payload.get("nextPageToken", "") or "")
+            if not next_token or next_token in seen_tokens:
+                break
+            seen_tokens.add(next_token)
+            page_token = next_token
+
+            if max_results is None:
+                break
+
+        return records[:result_limit]
