@@ -50,18 +50,17 @@ jobs:
       WATCH_MAX_TRIALS: ${{ github.event.inputs.max_trials || '100' }}
       WATCH_RSS_LIMIT: ${{ github.event.inputs.rss_limit || '20' }}
       NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
-      MARKETWATCH_FEEDS: ${{ vars.MARKETWATCH_FEEDS || '[]' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Restore SQLite watch database
-        uses: actions/cache@v6
+        uses: actions/cache@v4
         with:
           path: data/medical_watch.sqlite3
           key: medical-watch-${{ runner.os }}-${{ github.run_id }}
@@ -80,7 +79,7 @@ jobs:
             ${NCBI_EMAIL:+--email "$NCBI_EMAIL"}
 
       - name: Publish change report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: medical-watch-report-${{ github.run_number }}
           path: |
