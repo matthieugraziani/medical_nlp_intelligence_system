@@ -245,3 +245,16 @@ python scripts/evaluate_nlp.py data/annotations/demo_oncology_case.jsonl
 ```
 
 Ce test fonctionnel ne constitue ni une validation clinique, ni une mesure de performance généralisable : le lexique et les annotations sont limités à trois exemples synthétiques.
+
+
+### Analyser un document médical local
+
+Pour tester le pipeline sur un fichier texte UTF-8 sans ajouter son contenu au dépôt :
+
+```bash
+python scripts/analyze_medical_document.py chemin/vers/document.txt
+# Écrire le résultat structuré dans un fichier JSON :
+python scripts/analyze_medical_document.py chemin/vers/document.txt --output analyse.json
+```
+
+Le rapport contient les mentions reconnues, leurs offsets dans le texte d'origine, les thèmes détectés et les limites du moteur. Le document est lu localement ; son contenu n'est pas envoyé à une API ni enregistré dans le dépôt. Vérifiez les résultats manuellement : l'extraction reste lexicale et exploratoire.
