@@ -28,6 +28,25 @@ def _tokenize(text: str) -> list[str]:
     return _TOKEN_PATTERN.findall(plain)
 
 
+def load_relevance_jsonl(path: str | Path) -> list[dict[str, Any]]:
+    """Load relevance JSONL without imposing the separate NER corpus schema."""
+    records: list[dict[str, Any]] = []
+    with Path(path).open(encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
+            try:
+                value = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(
+                    f"Line {line_number}: invalid relevance JSON: {exc.msg}"
+                ) from exc
+            if not isinstance(value, dict):
+                raise ValueError(f"Line {line_number}: relevance record must be an object")
+            records.append(value)
+    return records
+
+
 def split_relevance_records(
     records: list[dict[str, Any]],
     *,
@@ -58,7 +77,7 @@ def split_relevance_records(
         if record.get("label") not in RELEVANCE_LABELS:
             raise ValueError("Every relevance example needs a valid human relevance label")
         if record.get("annotation_method") != "human_review":
-            raise ValueError("Only human-reviewed relevance examples can be split")
+            raise ValueError("Only annotation_method=human_review examples can be split")
 
     parent = list(range(len(working)))
 
