@@ -432,3 +432,11 @@ Les versions sont définies dans `pyproject.toml`. Après mise à jour du change
 Le workflow peut notifier les nouveautés et mises à jour par Slack (webhook entrant)
 ou par e-mail (SMTP STARTTLS). Sans secrets configurés, aucun message n'est envoyé.
 La configuration et les variables sont décrites dans [le guide d'exploitation](docs/OPERATIONS.md).
+
+
+### Indicateurs et tendances
+
+Le tableau de bord présente les volumes par source, les priorités heuristiques,
+les types d'étude identifiés et les tendances mensuelles séparées par source.
+Les dates PubMed, essais cliniques et flux réglementaires ne sont pas comparées
+comme s'il s'agissait du même type d'événement. Voir [la documentation analytique](docs/ANALYTICS.md).

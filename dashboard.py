@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from scripts.track_medical_watch import build_incremental_report
+from src.reporting.watch_analytics import build_watch_analytics
 from src.sources.watch_store import MedicalWatchStore
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parent
@@ -119,6 +120,50 @@ except (OSError, ValueError) as exc:
 if not records:
     st.info("La base est vide. Lancez une collecte pour importer les premières notices.")
     st.stop()
+
+analytics = build_watch_analytics(records)
+st.subheader("Indicateurs de veille")
+metric_columns = st.columns(3)
+metric_columns[0].metric("Notices en base", analytics["total_records"])
+metric_columns[1].metric("Sources représentées", len(analytics["source_counts"]))
+metric_columns[2].metric("Notices avec documents associés", analytics["linked_records"])
+
+chart_columns = st.columns(3)
+source_frame = pd.DataFrame.from_dict(
+    analytics["source_counts"], orient="index", columns=["Notices"]
+)
+if not source_frame.empty:
+    chart_columns[0].caption("Notices par source")
+    chart_columns[0].bar_chart(source_frame)
+priority_frame = pd.DataFrame.from_dict(
+    analytics["priority_counts"], orient="index", columns=["Notices"]
+)
+if not priority_frame.empty:
+    chart_columns[1].caption("Répartition des priorités heuristiques")
+    chart_columns[1].bar_chart(priority_frame)
+design_frame = pd.DataFrame.from_dict(
+    analytics["study_design_counts"], orient="index", columns=["Notices"]
+)
+if not design_frame.empty:
+    chart_columns[2].caption("Types d'étude identifiés")
+    chart_columns[2].bar_chart(design_frame)
+
+trend_sources = list(analytics["monthly_by_source"])
+if trend_sources:
+    selected_trend_source = st.selectbox(
+        "Tendance mensuelle — une source à la fois",
+        trend_sources,
+        key="watch_trend_source",
+    )
+    monthly_frame = pd.DataFrame(
+        analytics["monthly_by_source"][selected_trend_source]
+    ).rename(columns={"month": "Mois", "count": "Notices"})
+    if not monthly_frame.empty:
+        st.line_chart(monthly_frame.set_index("Mois"))
+    st.caption(
+        "Les séries sont séparées par source : les dates de publication, de début "
+        "d'essai et de mise à jour réglementaire ne décrivent pas le même événement."
+    )
 
 search_text = st.text_input("Rechercher dans les notices")
 filter_columns = st.columns(4)
