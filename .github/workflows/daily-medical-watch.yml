@@ -50,6 +50,7 @@ jobs:
       WATCH_MAX_TRIALS: ${{ github.event.inputs.max_trials || '100' }}
       WATCH_RSS_LIMIT: ${{ github.event.inputs.rss_limit || '20' }}
       NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+      MARKETWATCH_FEEDS: ${{ vars.MARKETWATCH_FEEDS || '[]' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
