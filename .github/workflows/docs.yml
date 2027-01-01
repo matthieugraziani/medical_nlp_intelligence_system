@@ -32,7 +32,7 @@ jobs:
       - name: Build strict documentation
         run: mkdocs build --strict
       - name: Upload documentation artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: project-documentation
           path: site/

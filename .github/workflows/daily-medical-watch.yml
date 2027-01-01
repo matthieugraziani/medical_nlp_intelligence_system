@@ -80,7 +80,7 @@ jobs:
             ${NCBI_EMAIL:+--email "$NCBI_EMAIL"}
 
       - name: Publish change report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: medical-watch-report-${{ github.run_number }}
           path: |
