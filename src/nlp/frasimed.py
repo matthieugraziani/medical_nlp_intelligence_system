@@ -122,6 +122,33 @@ def _subset_from_path(path: str) -> str:
     return "unknown"
 
 
+def _mapped_topics(
+    annotations: list[dict[str, Any]],
+    mapping: dict[str, Any],
+    warnings: list[str],
+    document_id: str,
+) -> list[str]:
+    """Apply exact, explicitly reviewed source-label to topic mappings."""
+    result: set[str] = set()
+    topic_mapping = mapping.get("topics", {})
+    for annotation in annotations:
+        if annotation["kind"] != "text_bound":
+            continue
+        source_label = str(annotation.get("source_label", ""))
+        entry = topic_mapping.get(source_label, {})
+        if not isinstance(entry, dict) or entry.get("review_status") != "reviewed":
+            continue
+        for topic in entry.get("topics", []):
+            if topic in TOPIC_TERMS:
+                result.add(topic)
+            else:
+                warnings.append(
+                    f"{document_id}: ignored unknown mapped topic {topic!r} "
+                    f"for source label {source_label!r}."
+                )
+    return sorted(result)
+
+
 def _mapped_entities(
     text: str,
     annotations: list[dict[str, Any]],
@@ -273,7 +300,12 @@ def import_frasimed_archive(
                 {
                     "text": text,
                     "entities": entities,
-                    "topics": [],
+                    "topics": _mapped_topics(
+                        annotations,
+                        active_mapping,
+                        warnings,
+                        document_id,
+                    ),
                     "language": "fr",
                     "review_status": "unreviewed",
                     "doc_id": f"FRASIMED:{document_id}",
