@@ -33,7 +33,7 @@ docker compose up --build
 
 Voir [les indicateurs et tendances](ANALYTICS.md), [le guide de revue humaine](FEEDBACK_ANNOTATION.md) et [le classifieur de pertinence](RELEVANCE_MODEL.md).
 
-## Limites importantes
+Voir [l'état global du projet](PROJECT_STATUS.md) pour les prérequis opérationnels restants.\n\n## Limites importantes
 
 Le système est un outil de tri et de veille, pas un dispositif médical. Les scores et liens documentaires
 sont heuristiques et les modèles ML expérimentaux. La qualité dépend de la
