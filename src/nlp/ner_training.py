@@ -110,6 +110,15 @@ def train_ner_model(
         raise ValueError(
             "The corpus must contain explicit non-empty train and test splits."
         )
+    unreviewed = [
+        item for item in train_records + test_records
+        if item.get("review_status") != "adjudicated"
+    ]
+    if unreviewed:
+        raise ValueError(
+            f"{len(unreviewed)} train/test record(s) are not adjudicated; "
+            "set review_status='adjudicated' only after manual review."
+        )
 
     labels = sorted(
         {

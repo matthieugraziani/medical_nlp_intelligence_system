@@ -20,6 +20,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": ["oncology", "medical_imaging"],
             "doc_id": "train-1",
             "split": "train",
+            "review_status": "adjudicated",
         },
         {
             "text": "Glioblastoma tumor",
@@ -27,6 +28,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": ["oncology"],
             "doc_id": "train-2",
             "split": "train",
+            "review_status": "adjudicated",
         },
         {
             "text": "MRI imaging",
@@ -36,6 +38,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": ["medical_imaging"],
             "doc_id": "train-3",
             "split": "train",
+            "review_status": "adjudicated",
         },
         {
             "text": "No finding",
@@ -43,6 +46,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": [],
             "doc_id": "train-4",
             "split": "train",
+            "review_status": "adjudicated",
         },
         {
             "text": "Glioblastoma",
@@ -50,6 +54,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": ["oncology"],
             "doc_id": "test-1",
             "split": "test",
+            "review_status": "adjudicated",
         },
         {
             "text": "MRI",
@@ -59,6 +64,7 @@ def test_train_ner_model_saves_pipeline_and_reports_held_out_metrics(tmp_path) -
             "topics": ["medical_imaging"],
             "doc_id": "test-2",
             "split": "test",
+            "review_status": "adjudicated",
         },
     ]
     dataset = tmp_path / "corpus.jsonl"
