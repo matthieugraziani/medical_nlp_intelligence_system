@@ -146,7 +146,7 @@ def _mapped_topics(
             )
             continue
         for topic in mapped_topics:
-            if topic in TOPIC_TERMS:
+            if isinstance(topic, str) and topic in TOPIC_TERMS:
                 result.add(topic)
             else:
                 warnings.append(
@@ -181,6 +181,7 @@ def _mapped_entities(
         if (
             not isinstance(entry, dict)
             or entry.get("review_status") != "reviewed"
+            or not isinstance(target_concept, str)
             or target_concept not in MEDICAL_CONCEPTS
         ):
             continue
