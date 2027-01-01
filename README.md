@@ -3,11 +3,10 @@
 Prototype de veille automatisée sur la littérature scientifique, les essais cliniques,
 les marchés publics et les informations réglementaires liées à l'IA médicale.
 
-> **Périmètre actuel :** collecte multi-source RSS/API, veille incrémentale SQLite, classement
-> heuristique explicable, tableau de bord Streamlit, génération de rapports, NLP lexical et
-> premières briques ML expérimentales (Naive Bayes multi-label et NER spaCy entraînable).
-> Ces modèles ne sont pas validés cliniquement ; aucune extraction de relations ou décision
-> diagnostique n'est revendiquée.
+> **Périmètre actuel :** collecte RSS/API, nettoyage et résumé de texte, scoring heuristique,
+> génération de rapports et première brique NLP déterministe (extraction par lexique et
+> classification thématique explicable). Il ne s'agit pas encore d'un modèle NER entraîné,
+> d'une classification ML validée, d'une extraction de relations ou d'un outil de diagnostic.
 > Les résultats sont exploratoires et ne doivent jamais guider seuls une décision clinique,
 > réglementaire ou de sécurité.
 
@@ -15,47 +14,79 @@ les marchés publics et les informations réglementaires liées à l'IA médical
 
 ## Arborescence
 
-```text
-medical_nlp_intelligence_system/
-├── dashboard.py                 # Tableau de bord Streamlit
-├── main.py                      # Orchestrateur PDF et scheduler
-├── pyproject.toml               # Package Python, extras et commandes CLI
-├── requirements*.txt            # Dépendances par profil
-├── Dockerfile                   # Image du tableau de bord
-├── docker-compose.yml            # Volumes persistants et port 8501
-├── config/                      # Sources RSS, mots-clés et paramètres
-├── data/annotations/            # Schéma, corpus de démonstration et mapping
-├── docs/                        # Guides NLP, veille, annotation et déploiement
-├── scripts/                     # Collecte, validation, entraînement et analyse
-├── src/
-│   ├── agents/                  # Agents technologique, réglementaire et public
-│   ├── core/                    # Paramètres, scoring, utilitaires et logs
-│   ├── nlp/                     # Lexique, évaluation, topic ML et NER spaCy
-│   ├── notifications/           # E-mail et Slack optionnels
-│   ├── reporting/               # Génération PDF
-│   └── sources/                 # PubMed, essais, RSS, HTTP et SQLite
-├── tests/                       # Tests unitaires et d'intégration hors réseau
-└── .github/workflows/           # CI, veille quotidienne, ML et Docker
 ```
+veille_ia_medicale/
+│
+├── main.py                         # Point d'entrée — orchestrateur + scheduler
+├── requirements.txt
+├── .env.example                    # Template de configuration
+│
+├── config/                         # Constantes & configuration des sources
+│   ├── __init__.py
+│   └── sources.py                  # URLs RSS, mots-clés, palettes couleurs
+│
+├── src/                            # Code source
+│   ├── __init__.py
+│   │
+│   ├── core/                       # Socle technique partagé
+│   │   ├── __init__.py
+│   │   ├── settings.py             # Variables d'env (dataclass typée)
+│   │   ├── logger.py               # Factory de logger centralisé
+│   │   ├── utils.py                # Nettoyage texte + résumé LLM/extractif
+│   │   └── scoring.py              # Calcul des scores de priorité
+│   │
+│   ├── nlp/                        # Socle NLP médical déterministe
+│   │   ├── __init__.py
+│   │   ├── lexicon.py               # Concepts et thèmes médicaux de départ
+│   │   └── pipeline.py              # Extraction de mentions + classification explicable
+│   │
+│   ├── agents/                     # Agents de collecte de données
+│   │   ├── __init__.py
+│   │   ├── techwatch.py            # PubMed · ArXiv · Scholar · ClinicalTrials
+│   │   ├── marketwatch.py          # Veille concurrentielle
+│   │   ├── publicwatch.py          # Marchés publics (BOAMP)
+│   │   └── regulatory.py           # FDA · CE/MDR · HAS · ANSM · IMDRF
+│   │
+│   ├── reporting/                  # Génération du rapport PDF
+│   │   ├── __init__.py
+│   │   ├── pdf_helpers.py          # Primitives FPDF (blocs, couleurs, titres)
+│   │   └── pdf_builder.py          # Assemblage du rapport complet (5 sections)
+│   │
+│   └── notifications/              # Envoi des rapports
+│       ├── __init__.py
+│       ├── email_sender.py         # Envoi SMTP avec PDF en pièce jointe
+│       └── slack_sender.py         # Upload Slack
+│
+├── data/
+│   └── annotations/
+│       └── demo_gold.jsonl          # Petit jeu de démonstration annoté
+├── scripts/
+│   └── evaluate_nlp.py              # Évaluation reproductible du pipeline
+├── tests/                           # Tests unitaires
+│   ├── __init__.py
+│   ├── test_nlp.py
+│   └── test_nlp_evaluation.py
+│
+├── data/          → outputs/exports/   # CSVs générés par les agents
+├── logs/                               # Logs horodatés
+└── outputs/
+    ├── reports/                        # Rapports PDF générés
+    └── exports/                        # Exports CSV par source
+```
+
+---
 
 ## Installation
 
-Installation recommandée en mode éditable avec les extras :
-
 ```bash
-python -m venv .venv
-# Windows : .venv\\Scripts\\activate
-# Linux/macOS : source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -e ".[dev,dashboard]"
-# Optionnel : entraînement NER spaCy
-pip install -e ".[ml]"
-# Optionnel : intégrations GPT4All et Slack
-pip install -e ".[notifications]"
+pip install -r requirements.txt
+# Optional integrations (local GPT4All and Slack):
+pip install -r requirements-optional.txt
+# Development tools and tests:
+pip install -r requirements-dev.txt
 cp .env.example .env
+# Éditer .env avec vos identifiants
 ```
-
-Les fichiers `requirements*.txt` restent disponibles pour les installations sans extras.
 
 ## Usage
 
@@ -63,11 +94,9 @@ Les fichiers `requirements*.txt` restent disponibles pour les installations sans
 # Lancement immédiat
 python main.py --now
 
-# Tableau de bord interactif multi-source
+# Tableau de bord interactif de la veille PubMed / ClinicalTrials.gov
+pip install -r requirements-dashboard.txt
 streamlit run dashboard.py
-
-# Ou via Docker
-docker compose up --build
 
 # Mode scheduler (selon SCHEDULE_DAY / SCHEDULE_TIME dans .env)
 python main.py
@@ -134,7 +163,6 @@ ses scores ne constituent pas une mesure de performance médicale réelle.
 | SCHEDULE_TIME   | 09:00               | Heure de lancement automatique |
 | GPT4ALL_MODEL   | —                   | Modèle GPT4All (optionnel)     |
 | GPT4ALL_PATH    | —                   | Chemin vers le modèle          |
-| MARKETWATCH_FEEDS | []                | Tableau JSON de flux RSS HTTPS concurrents vérifiés |
 
 ---
 
@@ -365,63 +393,9 @@ Le script regroupe les passages par `doc_id` et maintient aussi les textes stric
 
 ### Veille élargie aux flux RSS
 
-La collecte incrémentale combine maintenant les API PubMed et ClinicalTrials.gov avec les flux ArXiv, les flux réglementaires FDA / CE-MDR / HAS / ANSM / IMDRF et le flux BOAMP. MarketWatch accepte en plus des flux concurrents HTTPS configurés explicitement dans `MARKETWATCH_FEEDS`. Le rapport expose un statut par source ; une panne isolée ne bloque pas les autres sources. Les signaux réglementaires, concurrents et marchés publics sont des heuristiques de tri, pas des évaluations juridiques.
+La collecte incrémentale combine maintenant les API PubMed et ClinicalTrials.gov avec les flux ArXiv, les flux réglementaires FDA / CE-MDR / HAS / ANSM / IMDRF et le flux BOAMP. Le rapport expose un statut par source ; une panne isolée ne bloque pas les autres sources. MarketWatch reste explicitement non configuré tant qu'une source concurrentielle vérifiable n'est pas définie. Les signaux réglementaires et marchés publics sont des heuristiques de tri, pas des évaluations juridiques.
 
 
-## Déploiement Docker
+### Flux RSS, réglementation et marchés publics
 
-Le tableau de bord est fourni avec un `Dockerfile` et un `docker-compose.yml` :
-
-```bash
-docker compose up --build
-```
-
-Ouvrez ensuite http://localhost:8501. Les répertoires `data/` et `outputs/` sont montés en volumes pour conserver la base SQLite et les rapports entre les redémarrages. Le fichier `.env` n'est pas copié dans l'image.
-
-## Commandes installées
-
-Après `pip install -e ".[dev,dashboard]"` :
-
-- `medical-watch` : lancer une collecte incrémentale multi-source.
-- `medical-nlp-split-corpus` : créer les splits sans fuite par document.
-- `medical-nlp-train-topic` : entraîner le classifieur thématique.
-- `medical-nlp-train-ner` : entraîner le modèle NER spaCy (extra `ml` requis).
-
-
-Le tableau de bord présente aussi l'état des connecteurs, les nouveautés/mises à jour détectées, des filtres par source, score et thème, ainsi qu'un export CSV des résultats filtrés.
-
-
-### Configurer MarketWatch
-
-La veille concurrentielle accepte uniquement des flux RSS/Atom HTTPS explicitement configurés par l'opérateur. Renseignez `MARKETWATCH_FEEDS` dans `.env` sous forme de tableau JSON :
-
-```dotenv
-MARKETWATCH_FEEDS='[{"name":"Example MedTech","url":"https://example.org/feed.xml","theme":"Medical imaging"}]'
-```
-
-Remplacez cet exemple par des flux officiels réellement vérifiés. Sans flux configuré, MarketWatch indique `not_configured` et n'invente aucune entreprise, levée de fonds ou actualité. Pour la collecte planifiée GitHub Actions, ajoutez le même JSON dans la variable de dépôt `MARKETWATCH_FEEDS` (Settings → Secrets and variables → Actions → Variables). Docker Compose transmet automatiquement cette variable depuis le fichier `.env` local.
-
-
-### Import FRASIMED sans perte d'annotations
-
-Le dépôt inclut un importeur BRAT non destructif pour l'archive FRASIMED. Il conserve les IDs, labels, offsets, notes, relations et identifiants source. Seules les correspondances exactes marquées `reviewed` peuvent alimenter l'ontologie du projet ; le mapping reste vide par défaut.
-
-```bash
-python scripts/audit_frasimed_archive.py /path/to/FRASIMED.zip
-python scripts/import_frasimed.py /path/to/FRASIMED.zip --output outputs/frasimed-import.jsonl
-```
-
-L'archive, les textes importés et les données cliniques générées ne sont pas versionnés. Voir [le guide d'import FRASIMED](docs/FRASIMED_IMPORT.md).
-
-
-## Sécurité et données
-
-La CI de sécurité vérifie les dépendances, les motifs de secrets et les vulnérabilités du code Python. Dependabot surveille les dépendances Python et GitHub Actions. Les archives FRASIMED, les textes cliniques bruts, les fichiers NIfTI, les bases SQLite et les modèles générés restent locaux et sont exclus de Git et du contexte Docker. Voir [la politique de données](docs/DATA_PRIVACY.md).
-
-
-La posture de sécurité et l'exception temporaire liée à une dépendance transitive Pillow sont documentées dans [docs/SECURITY.md](docs/SECURITY.md).
-
-
-## Releases
-
-Les versions sont définies dans `pyproject.toml`. Après mise à jour du changelog, pousser un tag `vX.Y.Z` pour déclencher la construction des distributions wheel/sdist et la création d'une GitHub Release. Aucune publication PyPI automatique n'est activée. Voir [le guide de release](docs/RELEASES.md).
+La veille incrémentale combine les API PubMed et ClinicalTrials.gov avec les flux ArXiv, FDA, EUR-Lex (MDR/IVDR et AI Act), HAS, ANSM, IMDRF et BOAMP. Les flux concurrents peuvent être ajoutés explicitement via la variable `MARKETWATCH_FEEDS` (JSON, URLs HTTPS uniquement). Le rapport conserve un statut par source ; une panne isolée ne bloque pas les autres sources. Les scores réglementaires et marchés publics sont des heuristiques de tri qui nécessitent une vérification humaine.
