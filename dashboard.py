@@ -11,6 +11,7 @@ import streamlit as st
 
 from scripts.track_medical_watch import build_incremental_report
 from src.reporting.watch_analytics import build_watch_analytics
+from src.nlp.feedback import WatchFeedbackStore
 from src.sources.watch_store import MedicalWatchStore
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parent
@@ -121,12 +122,16 @@ if not records:
     st.info("La base est vide. Lancez une collecte pour importer les premières notices.")
     st.stop()
 
+feedback_store = WatchFeedbackStore(_DATABASE)
+saved_feedback = feedback_store.list_feedback(limit=5000)
+reviewed_count = sum(item["relevance"] in {"relevant", "not_relevant"} for item in saved_feedback)
 analytics = build_watch_analytics(records)
 st.subheader("Indicateurs de veille")
-metric_columns = st.columns(3)
+metric_columns = st.columns(4)
 metric_columns[0].metric("Notices en base", analytics["total_records"])
 metric_columns[1].metric("Sources représentées", len(analytics["source_counts"]))
 metric_columns[2].metric("Notices avec documents associés", analytics["linked_records"])
+metric_columns[3].metric("Notices évaluées par un humain", reviewed_count)
 
 chart_columns = st.columns(3)
 source_frame = pd.DataFrame.from_dict(
@@ -261,6 +266,61 @@ if filtered:
                     st.write(f"- {reason}")
                 if related.get("url"):
                     st.markdown(f"[Ouvrir la source]({related['url']})")
+    existing_feedback = feedback_store.get_feedback(
+        str(selected_record.get("source", "")),
+        str(selected_record.get("source_id", "")),
+    )
+    relevance_labels = {
+        "À évaluer": "needs_review",
+        "Pertinent": "relevant",
+        "Non pertinent": "not_relevant",
+    }
+    reverse_relevance = {value: label for label, value in relevance_labels.items()}
+    current_relevance = reverse_relevance.get(
+        (existing_feedback or {}).get("relevance", "needs_review"),
+        "À évaluer",
+    )
+    detected_topics = {
+        str(topic.get("topic"))
+        for topic in selected_record.get("topics", [])
+        if isinstance(topic, dict) and topic.get("topic")
+    }
+    topic_options = sorted(
+        detected_topics | set((existing_feedback or {}).get("topic_labels", []))
+    )
+    with st.expander("Évaluer cette notice", expanded=False):
+        st.caption(
+            "Cette évaluation sert à améliorer le tri documentaire. "
+            "N'ajoutez aucune donnée patient ni information clinique identifiable dans les notes."
+        )
+        with st.form(
+            key=f"feedback-{selected_record.get('source')}-{selected_record.get('source_id')}"
+        ):
+            relevance_label = st.selectbox(
+                "Pertinence documentaire",
+                list(relevance_labels),
+                index=list(relevance_labels).index(current_relevance),
+            )
+            topic_labels = st.multiselect(
+                "Thématiques confirmées",
+                topic_options,
+                default=(existing_feedback or {}).get("topic_labels", []),
+            )
+            reviewer_note = st.text_area(
+                "Note de revue (facultative, sans donnée patient)",
+                value=(existing_feedback or {}).get("reviewer_note", ""),
+                max_chars=2000,
+            )
+            submitted = st.form_submit_button("Enregistrer l'évaluation")
+        if submitted:
+            feedback_store.save_feedback(
+                str(selected_record.get("source", "")),
+                str(selected_record.get("source_id", "")),
+                relevance_labels[relevance_label],
+                topic_labels=topic_labels,
+                reviewer_note=reviewer_note,
+            )
+            st.success("Évaluation enregistrée dans la base locale.")
     with st.expander("Métadonnées complètes"):
         st.json(selected_record)
 elif records:
