@@ -138,6 +138,50 @@ def split_relevance_records(
     }
 
 
+def validate_relevance_splits(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Validate labels, split names and document/text separation."""
+    errors: list[str] = []
+    document_splits: dict[str, set[str]] = defaultdict(set)
+    text_splits: dict[str, set[str]] = defaultdict(set)
+    for index, record in enumerate(records, start=1):
+        split = record.get("split")
+        doc_id = record.get("doc_id")
+        text = record.get("text")
+        if split not in {"train", "validation", "test"}:
+            errors.append(f"Record {index}: missing or invalid split.")
+            continue
+        if not isinstance(doc_id, str) or not doc_id.strip():
+            errors.append(f"Record {index}: stable doc_id is required.")
+        if not isinstance(text, str) or not text.strip():
+            errors.append(f"Record {index}: non-empty text is required.")
+        if record.get("label") not in RELEVANCE_LABELS:
+            errors.append(f"Record {index}: invalid relevance label.")
+        if record.get("annotation_method") != "human_review":
+            errors.append(f"Record {index}: only human-reviewed labels are accepted.")
+        if isinstance(doc_id, str) and doc_id.strip():
+            document_splits[doc_id].add(str(split))
+        if isinstance(text, str) and text.strip():
+            text_splits[text].add(str(split))
+
+    for doc_id, splits in sorted(document_splits.items()):
+        if len(splits) > 1:
+            errors.append(
+                f"Document {doc_id!r} appears in multiple splits: {', '.join(sorted(splits))}."
+            )
+    for text, splits in text_splits.items():
+        if len(splits) > 1:
+            errors.append(
+                "Identical text appears across relevance splits "
+                f"({', '.join(sorted(splits))})."
+            )
+    return {
+        "records": len(records),
+        "error_count": len(errors),
+        "errors": errors,
+        "valid": not errors,
+    }
+
+
 class RelevanceNaiveBayes:
     """Binary multinomial Naive Bayes baseline trained on human labels."""
 
