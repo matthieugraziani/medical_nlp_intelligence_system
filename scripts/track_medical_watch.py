@@ -53,6 +53,8 @@ def build_incremental_report(
         "stored_count": store.count(),
         "change_counts": changes["counts"],
         "events": changes["events"],
+        "deferred_records": feed.get("deferred_records", []),
+        "deferred_count": feed.get("deferred_count", 0),
         "source_status": feed["source_status"],
         "source_errors": feed["source_errors"],
         "source_counts": feed["source_counts"],
