@@ -124,6 +124,7 @@ def build_full_medical_feed(
     source_status = dict(report["source_status"])
     source_errors = dict(report["source_errors"])
     excluded_counts: dict[str, int] = {}
+    deferred_records: list[dict[str, Any]] = []
     pipeline = MedicalNLP()
 
     def collect_group(
@@ -187,6 +188,8 @@ def build_full_medical_feed(
                 )
                 if source == "ArXiv" and enriched.get("query_match_status") == "unrelated":
                     excluded_counts[source] = excluded_counts.get(source, 0) + 1
+                    enriched["watch_visibility"] = "secondary_review"
+                    deferred_records.append(enriched)
                     continue
                 records.append(enriched)
 
@@ -264,6 +267,8 @@ def build_full_medical_feed(
     report["result_count"] = len(records)
     report["source_counts"] = source_counts
     report["excluded_source_counts"] = excluded_counts
+    report["deferred_records"] = deferred_records
+    report["deferred_count"] = len(deferred_records)
     report["source_status"] = source_status
     report["source_errors"] = source_errors
     relevance_counts = {"exact": 0, "partial": 0, "unrelated": 0, "unscoped": 0}
@@ -277,7 +282,7 @@ def build_full_medical_feed(
         "MarketWatch only reads operator-configured HTTPS RSS feeds; coverage depends on the configured publishers.",
         "Regulatory priority is a keyword heuristic and requires review against the original authority notice.",
         "Public procurement relevance is a lexical triage signal, not a legal or procurement assessment.",
-        "ArXiv category-feed entries classified as unrelated by lexical query matching are excluded; exact and partial matches are retained. This is a lexical filter, not semantic relevance validation.",
+        "ArXiv category-feed entries classified as unrelated are deferred from the primary feed but retained in deferred_records for manual review; exact and partial matches remain in the primary feed. This is lexical triage, not semantic relevance validation.",
     ]
     if not any(
         status in {"ok", "partial"} for status in source_status.values()
