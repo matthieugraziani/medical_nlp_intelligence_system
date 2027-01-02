@@ -60,7 +60,7 @@ def _enrich_rss_record(
 ) -> dict[str, Any]:
     """Add NLP, query relevance and category-specific source signals."""
     analysis = pipeline.analyze(
-        "\\n".join((record.get("title", ""), record.get("text", "")))
+        " ".join((record.get("title", ""), record.get("text", "")))
     )
     record["mentions"] = [
         {
