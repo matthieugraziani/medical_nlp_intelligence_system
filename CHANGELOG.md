@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Gate every GitHub Actions workflow behind the ENABLE_GITHUB_ACTIONS=true repository variable.
+- Document the automation activation switch and contribution/security procedures.
+
+
 All notable changes to this project are documented here.
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
