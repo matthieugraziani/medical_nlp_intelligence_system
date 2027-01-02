@@ -1,6 +1,6 @@
 """Offline tests for explainable medical-watch relevance ranking."""
 
-from src.core.watch_scoring import score_watch_record
+from src.core.watch_scoring import query_match_details, score_watch_record
 
 
 def test_ranking_rewards_query_title_concepts_and_topics() -> None:
@@ -46,3 +46,27 @@ def test_ranking_handles_empty_query_and_accented_text() -> None:
     assert result["priority_score"] == 10
     assert result["priority_label"] == "Faible"
     assert "Requête sans terme exploitable pour le classement" in result["priority_reasons"]
+
+
+def test_medical_synonyms_match_query_without_literal_terms() -> None:
+    record = {
+        "title": "GBM assessment using magnetic resonance imaging",
+        "text": "A synthetic neuro-oncology study.",
+    }
+
+    result = query_match_details(record, "glioblastoma AND MRI")
+
+    assert result["query_match_status"] == "exact"
+    assert result["query_matched_terms"] == ["glioblastoma", "mri"]
+    assert result["query_missing_terms"] == []
+
+
+def test_medical_synonym_does_not_match_disconnected_words() -> None:
+    record = {
+        "title": "Magnetic scanner update",
+        "text": "A resonance experiment unrelated to imaging.",
+    }
+
+    result = query_match_details(record, "MRI")
+
+    assert result["query_match_status"] == "unrelated"

@@ -48,3 +48,50 @@ def test_incremental_report_passes_trial_limit_and_persists_records(
     assert report["source_counts"]["PubMed"] == 1
     assert report["collection_scope"] == ["PubMed"]
     assert report["change_counts"]["new"] == 1
+
+
+def test_publication_recency_does_not_confuse_first_discovery_with_new_publication() -> None:
+    from datetime import datetime, timezone
+
+    from scripts.track_medical_watch import _publication_recency
+
+    now = datetime(2027, 1, 2, tzinfo=timezone.utc)
+    record = {
+        "source": "FDA",
+        "date": "2026-11-15",
+        "metadata": {"date_semantics": "publication_date"},
+    }
+
+    assert _publication_recency(record, now=now) == "published_earlier"
+
+
+def test_clinical_trial_start_date_is_not_reported_as_publication_date() -> None:
+    from datetime import datetime, timezone
+
+    from scripts.track_medical_watch import _publication_recency
+
+    record = {
+        "source": "ClinicalTrials.gov",
+        "date": "2027-01-01",
+        "metadata": {"date_semantics": "study_start_date"},
+    }
+
+    assert _publication_recency(
+        record, now=datetime(2027, 1, 2, tzinfo=timezone.utc)
+    ) == "not_a_publication_date"
+
+
+def test_recent_publication_date_is_detected() -> None:
+    from datetime import datetime, timezone
+
+    from scripts.track_medical_watch import _publication_recency
+
+    record = {
+        "source": "PubMed",
+        "date": "2027-01-01",
+        "metadata": {"date_semantics": "publication_date"},
+    }
+
+    assert _publication_recency(
+        record, now=datetime(2027, 1, 2, tzinfo=timezone.utc)
+    ) == "published_within_7_days"

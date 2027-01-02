@@ -13,15 +13,47 @@ from typing import Any
 _LOGICAL_OPERATORS = {"and", "or", "not"}
 _TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
 
+# Deliberately conservative aliases: a query concept can match common clinical
+# synonyms and abbreviations without turning a broad parent concept into an
+# exact clinical equivalent.
+_CONCEPT_ALIASES: dict[str, set[str]] = {
+    "glioblastoma": {
+        "glioblastoma",
+        "glioblastomas",
+        "glioblastoma multiforme",
+        "gbm",
+    },
+    "gbm": {
+        "glioblastoma",
+        "glioblastomas",
+        "glioblastoma multiforme",
+        "gbm",
+    },
+    "mri": {
+        "mri",
+        "mr imaging",
+        "magnetic resonance imaging",
+        "magnetic resonance",
+    },
+    "tumor": {"tumor", "tumour", "neoplasm", "neoplastic"},
+    "tumour": {"tumor", "tumour", "neoplasm", "neoplastic"},
+    "brain": {"brain", "cerebral", "intracranial", "encephalic"},
+    "imaging": {"imaging", "image", "radiology", "radiological"},
+}
 
-def _tokens(value: str) -> set[str]:
-    """Return accent-insensitive alphanumeric tokens."""
+
+def _normalize(value: str) -> str:
+    """Return accent-insensitive lowercase text."""
     normalized = unicodedata.normalize("NFKD", value.casefold())
-    plain = "".join(
+    return "".join(
         character for character in normalized
         if not unicodedata.combining(character)
     )
-    return set(_TOKEN_PATTERN.findall(plain))
+
+
+def _tokens(value: str) -> set[str]:
+    """Return accent-insensitive alphanumeric tokens."""
+    return set(_TOKEN_PATTERN.findall(_normalize(value)))
 
 
 def _query_terms(query: str) -> set[str]:
@@ -40,19 +72,37 @@ def _metadata_text(value: Any) -> str:
     return str(value)
 
 
+def _term_matches(term: str, content: str, content_tokens: set[str]) -> bool:
+    """Match a query term or one of its known synonyms in source content."""
+    normalized_content = " " + " ".join(_TOKEN_PATTERN.findall(_normalize(content))) + " "
+    aliases = _CONCEPT_ALIASES.get(term, {term})
+    for alias in aliases:
+        normalized_alias = " ".join(_TOKEN_PATTERN.findall(_normalize(alias)))
+        alias_tokens = set(normalized_alias.split())
+        if (
+            alias_tokens
+            and alias_tokens.issubset(content_tokens)
+            and f" {normalized_alias} " in normalized_content
+        ):
+            return True
+    return False
+
+
 def query_match_details(record: dict[str, Any], query: str) -> dict[str, Any]:
-    """Describe exact query-term coverage without treating a score as evidence."""
+    """Describe query-term coverage, including supported medical synonyms."""
     terms = _query_terms(query)
-    content_tokens = _tokens(
-        " ".join(
-            (
-                str(record.get("title", "")),
-                str(record.get("text", "")),
-            )
+    content = " ".join(
+        (
+            str(record.get("title", "")),
+            str(record.get("text", "")),
+            _metadata_text(record.get("metadata", {})),
         )
     )
-    matched = sorted(terms & content_tokens)
-    missing = sorted(terms - content_tokens)
+    content_tokens = _tokens(content)
+    matched = sorted(
+        term for term in terms if _term_matches(term, content, content_tokens)
+    )
+    missing = sorted(terms - set(matched))
     if not terms:
         status = "unscoped"
     elif not missing:
@@ -83,11 +133,16 @@ def score_watch_record(record: dict[str, Any], query: str) -> dict[str, Any]:
     title = str(record.get("title", ""))
     body = str(record.get("text", ""))
     metadata = _metadata_text(record.get("metadata", {}))
-    all_tokens = _tokens(" ".join((title, body, metadata)))
+    all_content = " ".join((title, body, metadata))
     title_tokens = _tokens(title)
+    all_tokens = _tokens(all_content)
 
-    matched_terms = terms & all_tokens
-    title_matches = terms & title_tokens
+    matched_terms = {
+        term for term in terms if _term_matches(term, all_content, all_tokens)
+    }
+    title_matches = {
+        term for term in terms if _term_matches(term, title, title_tokens)
+    }
     query_points = round(40 * len(matched_terms) / len(terms)) if terms else 0
     title_points = round(20 * len(title_matches) / len(terms)) if terms else 0
 

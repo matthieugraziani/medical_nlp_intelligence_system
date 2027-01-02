@@ -263,3 +263,59 @@ def test_full_feed_defers_unrelated_arxiv_records_without_dropping_them(monkeypa
     assert report["deferred_count"] == 1
     assert report["deferred_records"][0]["source_id"] == "unrelated"
     assert report["deferred_records"][0]["watch_visibility"] == "secondary_review"
+
+
+def test_full_feed_defers_unrelated_fda_noise_but_keeps_device_safety_notices(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.load_marketwatch_feeds", lambda: []
+    )
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.build_unified_feed",
+        lambda *args, **kwargs: base_feed(),
+    )
+    monkeypatch.setattr("scripts.full_medical_watch.TECH_SOURCES", {})
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.REG_SOURCES",
+        {"FDA": [{"theme": "FDA", "url": "https://example.org/fda"}]},
+    )
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.fetch_boamp_records", lambda query, *, limit: []
+    )
+    monkeypatch.setattr(
+        "scripts.full_medical_watch.fetch_rss_records",
+        lambda url, *, source, theme, limit, **kwargs: [
+            {
+                "source": source,
+                "source_id": "food-recall",
+                "title": "Food recall due to contamination",
+                "text": "Recall of contaminated salad products.",
+                "url": url + "/food",
+                "metadata": {"theme": theme},
+            },
+            {
+                "source": source,
+                "source_id": "device-recall",
+                "title": "Class II medical device recall",
+                "text": "Safety communication for a cardiac pacemaker device.",
+                "url": url + "/device",
+                "metadata": {"theme": theme},
+            },
+            {
+                "source": source,
+                "source_id": "general-news",
+                "title": "FDA announces a general public health initiative",
+                "text": "A general agency announcement.",
+                "url": url + "/news",
+                "metadata": {"theme": theme},
+            },
+        ],
+    )
+
+    report = build_full_medical_feed("glioblastoma AND MRI")
+
+    primary_ids = {item["source_id"] for item in report["records"]}
+    deferred_ids = {item["source_id"] for item in report["deferred_records"]}
+    assert primary_ids == {"device-recall"}
+    assert deferred_ids == {"food-recall", "general-news"}
+    assert report["excluded_source_counts"]["FDA"] == 2
+    assert report["deferred_count"] == 2

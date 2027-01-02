@@ -33,12 +33,12 @@ TECH_SOURCES: dict[str, list[dict]] = {
     ],
     "ArXiv": [
         {"theme": "Traitement image medicale (eess.IV)", "url": "https://rss.arxiv.org/rss/eess.IV"},
-        {"theme": "Machine Learning medical (cs.LG)",    "url": "https://rss.arxiv.org/rss/cs.LG"},
-        {"theme": "Computer Vision medical (cs.CV)",     "url": "https://rss.arxiv.org/rss/cs.CV"},
+        {"theme": "Machine Learning medical (cs.LG)", "url": "https://rss.arxiv.org/rss/cs.LG"},
+        {"theme": "Computer Vision medical (cs.CV)", "url": "https://rss.arxiv.org/rss/cs.CV"},
     ],
     "Google Scholar": [
-        {"theme": "Radiologie IA - Scholar",  "url": ""},  # TODO : URL alerte RSS Scholar
-        {"theme": "Oncologie IA - Scholar",   "url": ""},  # TODO : URL alerte RSS Scholar
+        {"theme": "Radiologie IA - Scholar", "url": ""},
+        {"theme": "Oncologie IA - Scholar", "url": ""},
     ],
     "ClinicalTrials": [
         {
@@ -75,10 +75,10 @@ TECH_KEYWORDS: list[str] = [
 ]
 
 TECH_SOURCE_COLORS: dict[str, tuple[int, int, int]] = {
-    "PubMed":         (41,  128, 185),
-    "ArXiv":          (192,  57,  43),
-    "Google Scholar": (39,  174,  96),
-    "ClinicalTrials": (142,  68, 173),
+    "PubMed": (41, 128, 185),
+    "ArXiv": (192, 57, 43),
+    "Google Scholar": (39, 174, 96),
+    "ClinicalTrials": (142, 68, 173),
 }
 
 
@@ -136,8 +136,32 @@ REG_SOURCES: dict[str, list[dict]] = {
         {
             "theme": "Documents et lignes directrices",
             "url": "https://www.imdrf.org/documents.xml",
-            "timeout": 60.0,
-            "max_retries": 3,
+            "timeout": 25.0,
+            "max_retries": 1,
+        },
+        {
+            "theme": "Consultations réglementaires",
+            "url": "https://www.imdrf.org/consultations.xml",
+            "timeout": 25.0,
+            "max_retries": 1,
+        },
+        {
+            "theme": "Groupes de travail",
+            "url": "https://www.imdrf.org/working-groups.xml",
+            "timeout": 25.0,
+            "max_retries": 1,
+        },
+        {
+            "theme": "Actualités IMDRF",
+            "url": "https://www.imdrf.org/news-events/news.xml",
+            "timeout": 25.0,
+            "max_retries": 1,
+        },
+        {
+            "theme": "Événements IMDRF",
+            "url": "https://www.imdrf.org/news-events/events.xml",
+            "timeout": 25.0,
+            "max_retries": 1,
         },
     ],
 }
@@ -157,15 +181,14 @@ REG_KEYWORDS_MEDIUM: list[str] = [
     "dispositif medical", "SaMD", "guidance", "guideline", "referentiel",
 ]
 
-# Conservé pour compatibilité : la criticité dépend désormais du contenu.
 CRITICAL_SOURCES: set[str] = set()
 
 REG_SOURCE_COLORS: dict[str, tuple[int, int, int]] = {
-    "FDA":    (41,  128, 185),
-    "CE/MDR": (39,  174,  96),
-    "HAS":    (231,  76,  60),
-    "ANSM":   (230, 126,  34),
-    "IMDRF":  (142,  68, 173),
+    "FDA": (41, 128, 185),
+    "CE/MDR": (39, 174, 96),
+    "HAS": (231, 76, 60),
+    "ANSM": (230, 126, 34),
+    "IMDRF": (142, 68, 173),
 }
 
 REG_PRIORITY_LABELS: dict[int, str] = {
