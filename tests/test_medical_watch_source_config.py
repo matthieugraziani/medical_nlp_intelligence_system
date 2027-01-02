@@ -30,6 +30,14 @@ def test_ansm_and_imdrf_use_documented_feed_endpoints() -> None:
     assert [item["url"] for item in REG_SOURCES["ANSM"]] == [
         "https://ansm.sante.fr/rss/actualites"
     ]
-    assert [item["url"] for item in REG_SOURCES["IMDRF"]] == [
-        "https://www.imdrf.org/documents.xml"
-    ]
+    assert {item["url"] for item in REG_SOURCES["IMDRF"]} == {
+        "https://www.imdrf.org/documents.xml",
+        "https://www.imdrf.org/consultations.xml",
+        "https://www.imdrf.org/working-groups.xml",
+        "https://www.imdrf.org/news-events/news.xml",
+        "https://www.imdrf.org/news-events/events.xml",
+    }
+    assert all(
+        item["timeout"] == 25.0 and item["max_retries"] == 1
+        for item in REG_SOURCES["IMDRF"]
+    )
