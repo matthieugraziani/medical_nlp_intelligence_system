@@ -90,6 +90,9 @@ REG_SOURCES: dict[str, list[dict]] = {
         {
             "theme": "MedWatch — alertes de sécurité",
             "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
+            "fallback_urls": [
+                "https://www.fda.gov/AboutFDA/ContactFDA/StayInformed/RSSFeeds/MedWatch/rss.xml",
+            ],
         },
         {
             "theme": "Communiqués FDA",
@@ -130,6 +133,8 @@ REG_SOURCES: dict[str, list[dict]] = {
         {
             "theme": "Documents et lignes directrices",
             "url": "https://www.imdrf.org/documents.xml",
+            "timeout": 60.0,
+            "max_retries": 3,
         },
     ],
 }
