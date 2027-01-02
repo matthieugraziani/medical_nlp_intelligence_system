@@ -157,6 +157,7 @@ def build_full_medical_feed(
                         limit=rss_limit,
                         timeout=float(feed_info.get("timeout", 20.0)),
                         max_retries=int(feed_info.get("max_retries", 2)),
+                        user_agent=str(feed_info.get("user_agent", "medical-nlp-intelligence-system")),
                     )
                     if candidate_url != url:
                         source_errors.pop(f"{source} / {theme}", None)
