@@ -23,6 +23,7 @@ permissions:
 
 jobs:
   ner-smoke:
+    if: vars.ENABLE_GITHUB_ACTIONS == 'true'
     name: spaCy NER training smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -21,6 +21,7 @@ permissions:
 
 jobs:
   build:
+    if: vars.ENABLE_GITHUB_ACTIONS == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

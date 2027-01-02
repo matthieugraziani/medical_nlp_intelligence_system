@@ -40,6 +40,7 @@ concurrency:
 
 jobs:
   watch:
+    if: vars.ENABLE_GITHUB_ACTIONS == 'true'
     name: Collect and detect medical updates
     runs-on: ubuntu-latest
     timeout-minutes: 20

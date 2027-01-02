@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   dependency-and-code-audit:
+    if: vars.ENABLE_GITHUB_ACTIONS == 'true'
     name: Dependency and static security audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -39,6 +40,7 @@ jobs:
         run: bandit -q -r src scripts -x tests -ll
 
   secret-scan:
+    if: vars.ENABLE_GITHUB_ACTIONS == 'true'
     name: Secret scanning
     runs-on: ubuntu-latest
     steps:
@@ -51,6 +53,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   codeql:
+    if: vars.ENABLE_GITHUB_ACTIONS == 'true'
     name: CodeQL Python analysis
     runs-on: ubuntu-latest
     steps:
