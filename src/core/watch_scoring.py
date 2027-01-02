@@ -81,7 +81,7 @@ def _term_matches(term: str, content: str, content_tokens: set[str]) -> bool:
             # Multi-token aliases must occur contiguously to avoid false joins.
             if len(alias_tokens) == 1:
                 return True
-            pattern = r"\\b" + r"\\s+".join(
+            pattern = r"\b" + r"\s+".join(
                 re.escape(token) for token in _TOKEN_PATTERN.findall(_normalize(alias))
             ) + r"\\b"
             if re.search(pattern, _normalize(content)):
