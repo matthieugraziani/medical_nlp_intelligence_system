@@ -154,7 +154,7 @@ def test_full_feed_collects_operator_configured_competitor_feed(monkeypatch) -> 
     )
     monkeypatch.setattr(
         "scripts.full_medical_watch.fetch_rss_records",
-        lambda url, *, source, theme, limit: [
+        lambda url, *, source, theme, limit, **kwargs: [
             {
                 "source": source,
                 "source_id": "company-update-1",
