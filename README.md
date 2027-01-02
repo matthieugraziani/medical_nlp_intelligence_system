@@ -486,3 +486,8 @@ Les scores sont expérimentaux et non calibrés ; les décisions humaines resten
 
 Voir [l'état global du projet](docs/PROJECT_STATUS.md) pour les fonctionnalités livrées,
 les limites et les actions externes nécessaires avant une exploitation continue.
+
+
+## Activation des automatisations GitHub
+
+Tous les workflows GitHub Actions sont volontairement conditionnés par la variable de dépôt `ENABLE_GITHUB_ACTIONS`. Pour activer les tests, les scans de sécurité, la veille planifiée, les builds Docker, la documentation et les releases, définir **Settings → Secrets and variables → Actions → Variables → New repository variable** avec le nom `ENABLE_GITHUB_ACTIONS` et la valeur `true`. Tant que cette variable n'est pas exactement égale à `true`, les jobs restent ignorés, y compris les lancements manuels. Les workflows de veille peuvent aussi nécessiter les secrets et variables documentés ci-dessus.
