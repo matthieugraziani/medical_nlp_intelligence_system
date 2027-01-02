@@ -74,18 +74,17 @@ def _metadata_text(value: Any) -> str:
 
 def _term_matches(term: str, content: str, content_tokens: set[str]) -> bool:
     """Match a query term or one of its known synonyms in source content."""
+    normalized_content = " " + " ".join(_TOKEN_PATTERN.findall(_normalize(content))) + " "
     aliases = _CONCEPT_ALIASES.get(term, {term})
     for alias in aliases:
-        alias_tokens = _tokens(alias)
-        if alias_tokens and alias_tokens.issubset(content_tokens):
-            # Multi-token aliases must occur contiguously to avoid false joins.
-            if len(alias_tokens) == 1:
-                return True
-            pattern = r"\b" + r"\s+".join(
-                re.escape(token) for token in _TOKEN_PATTERN.findall(_normalize(alias))
-            ) + r"\\b"
-            if re.search(pattern, _normalize(content)):
-                return True
+        normalized_alias = " ".join(_TOKEN_PATTERN.findall(_normalize(alias)))
+        alias_tokens = set(normalized_alias.split())
+        if (
+            alias_tokens
+            and alias_tokens.issubset(content_tokens)
+            and f" {normalized_alias} " in normalized_content
+        ):
+            return True
     return False
 
 
