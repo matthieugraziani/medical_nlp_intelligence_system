@@ -24,6 +24,8 @@ def fetch_rss_records(
     source: str,
     theme: str,
     limit: int = 20,
+    timeout: float = 20.0,
+    max_retries: int = 2,
 ) -> list[dict[str, Any]]:
     """Fetch a public RSS/Atom feed and normalize its entries."""
     if not url.strip():
@@ -36,6 +38,8 @@ def fetch_rss_records(
     content = request_bytes(
         url,
         headers={"User-Agent": "medical-nlp-intelligence-system"},
+        timeout=timeout,
+        max_retries=max_retries,
     )
     feed = feedparser.parse(content)
     if getattr(feed, "bozo", False) and not feed.entries:
