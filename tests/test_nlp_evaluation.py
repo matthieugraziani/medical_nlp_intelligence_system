@@ -25,7 +25,7 @@ def test_invalid_entity_offsets_are_rejected(tmp_path) -> None:
     dataset.write_text(
         json.dumps({
             "text": "IRM",
-            "entities": [{"concept_id": "mri", "start": 0, "end": 10}],
+            "entities": [{"concept_id": "magnetic_resonance_imaging", "start": 0, "end": 10}],
             "topics": [],
         }),
         encoding="utf-8",

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from src.nlp.pipeline import MedicalNLP
+from src.nlp.lexicon import MEDICAL_CONCEPTS, TOPIC_TERMS
 
 
 def _prf(tp: int, fp: int, fn: int) -> dict[str, float | int]:
@@ -48,22 +49,48 @@ def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
 
 
 def _validate_example(example: Any, line_number: int) -> None:
-    if not isinstance(example, dict) or not isinstance(example.get("text"), str):
-        raise ValueError(f"Line {line_number}: each example needs a text string.")
+    if (
+        not isinstance(example, dict)
+        or not isinstance(example.get("text"), str)
+        or not example["text"].strip()
+    ):
+        raise ValueError(f"Line {line_number}: each example needs non-empty text.")
     if not isinstance(example.get("entities"), list) or not isinstance(
         example.get("topics"), list
     ):
         raise ValueError(f"Line {line_number}: entities and topics must be lists.")
+
     text = example["text"]
+    seen_entities: set[tuple[str, int, int]] = set()
     for entity in example["entities"]:
         if not isinstance(entity, dict) or not isinstance(entity.get("concept_id"), str):
             raise ValueError(f"Line {line_number}: invalid entity annotation.")
+        concept_id = entity["concept_id"]
+        if concept_id not in MEDICAL_CONCEPTS:
+            raise ValueError(
+                f"Line {line_number}: unknown concept_id {concept_id!r}."
+            )
         start, end = entity.get("start"), entity.get("end")
-        if not isinstance(start, int) or not isinstance(end, int) or not 0 <= start < end <= len(text):
+        # bool is a subclass of int in Python; offsets must be actual integers.
+        if (
+            type(start) is not int
+            or type(end) is not int
+            or not 0 <= start < end <= len(text)
+        ):
             raise ValueError(f"Line {line_number}: entity offsets are out of range.")
-    if not all(isinstance(topic, str) and topic for topic in example["topics"]):
-        raise ValueError(f"Line {line_number}: topics must contain non-empty strings.")
+        key = (concept_id, start, end)
+        if key in seen_entities:
+            raise ValueError(f"Line {line_number}: duplicate entity annotation {key!r}.")
+        seen_entities.add(key)
 
+    topics = example["topics"]
+    if not all(isinstance(topic, str) and topic for topic in topics):
+        raise ValueError(f"Line {line_number}: topics must contain non-empty strings.")
+    if len(topics) != len(set(topics)):
+        raise ValueError(f"Line {line_number}: topics must be unique.")
+    for topic in topics:
+        if topic not in TOPIC_TERMS:
+            raise ValueError(f"Line {line_number}: unknown topic {topic!r}.")
 
 def evaluate(examples: Iterable[dict[str, Any]], pipeline: MedicalNLP | None = None) -> dict[str, Any]:
     """Evaluate exact-span entity extraction and multi-label topic classification."""
