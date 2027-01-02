@@ -89,14 +89,20 @@ REG_SOURCES: dict[str, list[dict]] = {
     "FDA": [
         {
             "theme": "MedWatch — alertes de sécurité",
+            "user_agent": "Mozilla/5.0 (compatible; MedicalWatchBot/0.1; +https://github.com/matthieugraziani/medical_nlp_intelligence_system)",
             "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
+            "fallback_urls": [
+                "https://www.fda.gov/AboutFDA/ContactFDA/StayInformed/RSSFeeds/MedWatch/rss.xml",
+            ],
         },
         {
             "theme": "Communiqués FDA",
+            "user_agent": "Mozilla/5.0 (compatible; MedicalWatchBot/0.1; +https://github.com/matthieugraziani/medical_nlp_intelligence_system)",
             "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
         },
         {
             "theme": "Rappels FDA",
+            "user_agent": "Mozilla/5.0 (compatible; MedicalWatchBot/0.1; +https://github.com/matthieugraziani/medical_nlp_intelligence_system)",
             "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml",
         },
     ],
@@ -130,6 +136,8 @@ REG_SOURCES: dict[str, list[dict]] = {
         {
             "theme": "Documents et lignes directrices",
             "url": "https://www.imdrf.org/documents.xml",
+            "timeout": 60.0,
+            "max_retries": 3,
         },
     ],
 }

@@ -12,10 +12,9 @@ from src.core.watch_scoring import query_match_details, score_watch_record
 from src.nlp import MedicalNLP
 from src.nlp.study_design import classify_study_design
 from src.sources.marketwatch import load_marketwatch_feeds
+from src.sources.boamp import fetch_boamp_records
 from src.sources.rss import fetch_rss_records
 
-_BOAMP_RSS_URL = "https://www.boamp.fr/rss"
-_BOAMP_THEME = "Marchés publics — santé et technologies médicales"
 
 
 def _enrich_rss_record(
@@ -124,6 +123,8 @@ def build_full_medical_feed(
     }
     source_status = dict(report["source_status"])
     source_errors = dict(report["source_errors"])
+    excluded_counts: dict[str, int] = {}
+    deferred_records: list[dict[str, Any]] = []
     pipeline = MedicalNLP()
 
     def collect_group(
@@ -144,19 +145,35 @@ def build_full_medical_feed(
         for feed_info in configured:
             theme = str(feed_info.get("theme", source))
             url = str(feed_info["url"])
-            try:
-                items = fetch_rss_records(
-                    url,
-                    source=source,
-                    theme=theme,
-                    limit=rss_limit,
-                )
-                successes += 1
-            except Exception as exc:
+            candidate_urls = [url, *feed_info.get("fallback_urls", [])]
+            items = None
+            last_error: Exception | None = None
+            for candidate_url in candidate_urls:
+                try:
+                    items = fetch_rss_records(
+                        candidate_url,
+                        source=source,
+                        theme=theme,
+                        limit=rss_limit,
+                        timeout=float(feed_info.get("timeout", 20.0)),
+                        max_retries=int(feed_info.get("max_retries", 2)),
+                        user_agent=str(feed_info.get("user_agent", "medical-nlp-intelligence-system")),
+                    )
+                    if candidate_url != url:
+                        source_errors.pop(f"{source} / {theme}", None)
+                    successes += 1
+                    break
+                except Exception as exc:
+                    last_error = exc
+                    source_errors[f"{source} / {theme}"] = (
+                        f"{type(exc).__name__}: {exc}"
+                    )
+            if items is None:
                 failures += 1
-                source_errors[f"{source} / {theme}"] = (
-                    f"{type(exc).__name__}: {exc}"
-                )
+                if last_error is not None:
+                    source_errors[f"{source} / {theme}"] = (
+                        f"{type(last_error).__name__}: {last_error}"
+                    )
                 continue
 
             for item in items:
@@ -164,14 +181,18 @@ def build_full_medical_feed(
                 if key in seen:
                     continue
                 seen.add(key)
-                records.append(
-                    _enrich_rss_record(
-                        item,
-                        query,
-                        pipeline,
-                        category=category,
-                    )
+                enriched = _enrich_rss_record(
+                    item,
+                    query,
+                    pipeline,
+                    category=category,
                 )
+                if source == "ArXiv" and enriched.get("query_match_status") == "unrelated":
+                    excluded_counts[source] = excluded_counts.get(source, 0) + 1
+                    enriched["watch_visibility"] = "secondary_review"
+                    deferred_records.append(enriched)
+                    continue
+                records.append(enriched)
 
         if failures and successes:
             source_status[source] = "partial"
@@ -189,11 +210,22 @@ def build_full_medical_feed(
     for source, feeds in REG_SOURCES.items():
         collect_group(source, feeds, category="regulatory")
 
-    collect_group(
-        "BOAMP",
-        [{"theme": _BOAMP_THEME, "url": _BOAMP_RSS_URL}],
-        category="public_procurement",
-    )
+    try:
+        boamp_records = fetch_boamp_records(query, limit=rss_limit)
+        for item in boamp_records:
+            key = ("BOAMP", str(item["source_id"]))
+            if key in seen:
+                continue
+            seen.add(key)
+            records.append(
+                _enrich_rss_record(
+                    item, query, pipeline, category="public_procurement"
+                )
+            )
+        source_status["BOAMP"] = "ok"
+    except Exception as exc:
+        source_status["BOAMP"] = "error"
+        source_errors["BOAMP"] = f"{type(exc).__name__}: {exc}"
     market_feeds = load_marketwatch_feeds()
     if not market_feeds:
         source_status["MarketWatch"] = "not_configured"
@@ -235,6 +267,9 @@ def build_full_medical_feed(
     report["records"] = records
     report["result_count"] = len(records)
     report["source_counts"] = source_counts
+    report["excluded_source_counts"] = excluded_counts
+    report["deferred_records"] = deferred_records
+    report["deferred_count"] = len(deferred_records)
     report["source_status"] = source_status
     report["source_errors"] = source_errors
     relevance_counts = {"exact": 0, "partial": 0, "unrelated": 0, "unscoped": 0}
@@ -248,6 +283,7 @@ def build_full_medical_feed(
         "MarketWatch only reads operator-configured HTTPS RSS feeds; coverage depends on the configured publishers.",
         "Regulatory priority is a keyword heuristic and requires review against the original authority notice.",
         "Public procurement relevance is a lexical triage signal, not a legal or procurement assessment.",
+        "ArXiv category-feed entries classified as unrelated are deferred from the primary feed but retained in deferred_records for manual review; exact and partial matches remain in the primary feed. This is lexical triage, not semantic relevance validation.",
     ]
     if not any(
         status in {"ok", "partial"} for status in source_status.values()
@@ -262,7 +298,7 @@ def build_full_medical_feed(
         "ClinicalTrials.gov",
         "ArXiv RSS",
         "FDA / CE-MDR / HAS / ANSM / IMDRF RSS",
-        "BOAMP public procurement RSS",
+        "BOAMP official OpenDataSoft API",
         "MarketWatch configured competitor RSS feeds",
     ]
     return report
