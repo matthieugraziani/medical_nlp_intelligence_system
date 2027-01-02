@@ -38,11 +38,10 @@ def test_full_feed_collects_rss_and_reports_partial_source_failures(monkeypatch)
         {"FDA": [{"theme": "Safety", "url": "https://example.org/fda"}]},
     )
     monkeypatch.setattr(
-        "scripts.full_medical_watch._BOAMP_RSS_URL",
-        "https://example.org/boamp",
+        "scripts.full_medical_watch.fetch_boamp_records", lambda query, *, limit: []
     )
 
-    def fake_fetch(url, *, source, theme, limit):
+    def fake_fetch(url, *, source, theme, limit, **kwargs):
         if url.endswith("/bad"):
             raise TimeoutError("temporary feed failure")
         return [
@@ -61,7 +60,7 @@ def test_full_feed_collects_rss_and_reports_partial_source_failures(monkeypatch)
 
     report = build_full_medical_feed("glioblastoma", rss_limit=10)
 
-    assert report["result_count"] == 3
+    assert report["result_count"] == 2
     assert report["source_status"]["ArXiv"] == "partial"
     assert report["source_status"]["Google Scholar"] == "not_configured"
     assert report["source_status"]["FDA"] == "ok"
@@ -86,11 +85,11 @@ def test_full_feed_uses_rss_when_both_structured_apis_fail(monkeypatch) -> None:
         {"ArXiv": [{"theme": "Medical imaging", "url": "https://example.org/rss"}]},
     )
     monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
-    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+    monkeypatch.setattr("scripts.full_medical_watch.fetch_boamp_records", lambda query, *, limit: [])
 
     monkeypatch.setattr(
         "scripts.full_medical_watch.fetch_rss_records",
-        lambda url, *, source, theme, limit: [
+        lambda url, *, source, theme, limit, **kwargs: [
             {
                 "source": source,
                 "source_id": "arxiv-1",
@@ -128,7 +127,7 @@ def test_full_feed_fails_when_no_configured_source_succeeds(monkeypatch) -> None
         {"Google Scholar": [{"theme": "Empty", "url": ""}]},
     )
     monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
-    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+    monkeypatch.setattr("scripts.full_medical_watch.fetch_boamp_records", lambda query, *, limit: [])
 
     with pytest.raises(RuntimeError, match="All configured medical watch sources failed"):
         build_full_medical_feed("glioblastoma")
@@ -142,7 +141,7 @@ def test_full_feed_collects_operator_configured_competitor_feed(monkeypatch) -> 
     )
     monkeypatch.setattr("scripts.full_medical_watch.TECH_SOURCES", {})
     monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
-    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+    monkeypatch.setattr("scripts.full_medical_watch.fetch_boamp_records", lambda query, *, limit: [])
     monkeypatch.setattr(
         "scripts.full_medical_watch.load_marketwatch_feeds",
         lambda: [
@@ -206,7 +205,7 @@ def test_full_feed_attaches_cross_source_candidate_links(monkeypatch) -> None:
     )
     monkeypatch.setattr("scripts.full_medical_watch.TECH_SOURCES", {})
     monkeypatch.setattr("scripts.full_medical_watch.REG_SOURCES", {})
-    monkeypatch.setattr("scripts.full_medical_watch._BOAMP_RSS_URL", "")
+    monkeypatch.setattr("scripts.full_medical_watch.fetch_boamp_records", lambda query, *, limit: [])
     monkeypatch.setattr("scripts.full_medical_watch.load_marketwatch_feeds", lambda: [])
 
     result = build_full_medical_feed("glioblastoma")
