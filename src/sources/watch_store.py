@@ -39,10 +39,50 @@ class MedicalWatchStore:
                 """
             )
 
-    @staticmethod
-    def _serialize(record: dict[str, Any]) -> tuple[str, str]:
+    # These fields are recomputed by the NLP/linking pipeline on every run.
+    # They must not turn an unchanged source document into an "updated" event.
+    _DERIVED_FIELDS = frozenset(
+        {
+            "mentions",
+            "topics",
+            "source_type",
+            "priority_score",
+            "priority_label",
+            "priority_reasons",
+            "regulatory_priority",
+            "regulatory_priority_label",
+            "source_priority",
+            "query_match_ratio",
+            "query_match_status",
+            "query_matched_terms",
+            "query_missing_terms",
+            "related_records",
+            "study_design",
+            "study_design_label",
+            "study_design_method",
+            "study_design_reasons",
+        }
+    )
+
+    @classmethod
+    def _serialize(cls, record: dict[str, Any]) -> tuple[str, str]:
+        """Persist the full record but hash only source-owned content.
+
+        Derived NLP scores and cross-record links can change as the corpus or
+        scoring implementation evolves; they are not source-document updates.
+        """
         payload = json.dumps(record, ensure_ascii=False, sort_keys=True)
-        digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        source_content = {
+            key: value
+            for key, value in record.items()
+            if key not in cls._DERIVED_FIELDS
+        }
+        fingerprint = json.dumps(
+            source_content,
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        digest = hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
         return payload, digest
 
     def ingest(self, records: list[dict[str, Any]]) -> dict[str, Any]:
