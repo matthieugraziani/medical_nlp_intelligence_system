@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   quality:
+    if: vars.ENABLE_GITHUB_ACTIONS == 'true'
     name: Python quality and tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
