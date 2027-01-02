@@ -16,6 +16,40 @@ from src.sources.boamp import fetch_boamp_records
 from src.sources.rss import fetch_rss_records
 
 
+_FDA_DEVICE_CONTEXT = (
+    "medical device", "medical devices", "device", "medical equipment",
+    "diagnostic", "diagnostics", "radiology", "radiological", "imaging",
+    "mri", "magnetic resonance", "scanner", "saMD", "software as a medical device",
+    "implant", "in vitro diagnostic", "ivd",
+)
+_FDA_SAFETY_CONTEXT = (
+    "recall", "recalled", "safety alert", "safety communication",
+    "market withdrawal", "correction", "removed from market",
+    "class i", "class ii", "class iii", "adverse event",
+)
+
+
+def _contains_any(text: str, phrases: tuple[str, ...]) -> bool:
+    """Check normalized whole-phrase occurrences in a source record."""
+    normalized = " ".join(text.casefold().split())
+    return any(" ".join(phrase.casefold().split()) in normalized for phrase in phrases)
+
+
+def _fda_should_defer(record: dict[str, Any]) -> bool:
+    """Defer unrelated FDA noise, while retaining device-safety notices."""
+    if record.get("query_match_status") in {"exact", "partial", "unscoped"}:
+        return False
+    text = " ".join(
+        (
+            str(record.get("title", "")),
+            str(record.get("text", "")),
+            str(record.get("metadata", {})),
+        )
+    )
+    has_device_context = _contains_any(text, _FDA_DEVICE_CONTEXT)
+    has_safety_context = _contains_any(text, _FDA_SAFETY_CONTEXT)
+    return not (has_device_context and has_safety_context)
+
 
 def _enrich_rss_record(
     record: dict[str, Any],
@@ -26,7 +60,7 @@ def _enrich_rss_record(
 ) -> dict[str, Any]:
     """Add NLP, query relevance and category-specific source signals."""
     analysis = pipeline.analyze(
-        "\n".join((record.get("title", ""), record.get("text", "")))
+        "\\n".join((record.get("title", ""), record.get("text", "")))
     )
     record["mentions"] = [
         {
@@ -157,7 +191,9 @@ def build_full_medical_feed(
                         limit=rss_limit,
                         timeout=float(feed_info.get("timeout", 20.0)),
                         max_retries=int(feed_info.get("max_retries", 2)),
-                        user_agent=str(feed_info.get("user_agent", "medical-nlp-intelligence-system")),
+                        user_agent=str(
+                            feed_info.get("user_agent", "medical-nlp-intelligence-system")
+                        ),
                     )
                     if candidate_url != url:
                         source_errors.pop(f"{source} / {theme}", None)
@@ -190,6 +226,15 @@ def build_full_medical_feed(
                 if source == "ArXiv" and enriched.get("query_match_status") == "unrelated":
                     excluded_counts[source] = excluded_counts.get(source, 0) + 1
                     enriched["watch_visibility"] = "secondary_review"
+                    enriched["deferred_reason"] = "No query-term or supported synonym match"
+                    deferred_records.append(enriched)
+                    continue
+                if source == "FDA" and _fda_should_defer(enriched):
+                    excluded_counts[source] = excluded_counts.get(source, 0) + 1
+                    enriched["watch_visibility"] = "secondary_review"
+                    enriched["deferred_reason"] = (
+                        "Unrelated FDA item without both medical-device and safety context"
+                    )
                     deferred_records.append(enriched)
                     continue
                 records.append(enriched)
@@ -201,7 +246,6 @@ def build_full_medical_feed(
         else:
             source_status[source] = "ok"
 
-    # PubMed and ClinicalTrials.gov use their dedicated structured API clients.
     for source, feeds in TECH_SOURCES.items():
         if source in {"PubMed", "ClinicalTrials"}:
             continue
@@ -283,7 +327,8 @@ def build_full_medical_feed(
         "MarketWatch only reads operator-configured HTTPS RSS feeds; coverage depends on the configured publishers.",
         "Regulatory priority is a keyword heuristic and requires review against the original authority notice.",
         "Public procurement relevance is a lexical triage signal, not a legal or procurement assessment.",
-        "ArXiv category-feed entries classified as unrelated are deferred from the primary feed but retained in deferred_records for manual review; exact and partial matches remain in the primary feed. This is lexical triage, not semantic relevance validation.",
+        "ArXiv records without a query-term or supported synonym match are deferred for secondary review.",
+        "FDA records without query relevance are retained for secondary review unless they contain both medical-device and safety context; this keeps potentially important device alerts visible without flooding the primary feed with unrelated recalls and general news.",
     ]
     if not any(
         status in {"ok", "partial"} for status in source_status.values()
