@@ -38,6 +38,20 @@ class MedicalWatchStore:
                 )
                 """
             )
+            # Rebaseline hashes written by older versions, which included
+            # derived NLP fields. This prevents a one-time false "updated"
+            # event for every existing record after deployment.
+            rows = connection.execute(
+                "SELECT source, source_id, payload FROM watched_records"
+            ).fetchall()
+            for row in rows:
+                stored_record = json.loads(row["payload"])
+                _, stable_digest = self._serialize(stored_record)
+                connection.execute(
+                    "UPDATE watched_records SET content_hash = ? "
+                    "WHERE source = ? AND source_id = ?",
+                    (stable_digest, row["source"], row["source_id"]),
+                )
 
     # These fields are recomputed by the NLP/linking pipeline on every run.
     # They must not turn an unchanged source document into an "updated" event.
